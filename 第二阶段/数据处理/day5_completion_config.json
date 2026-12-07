@@ -1,0 +1,21 @@
+{
+  "rule_version": "day5_completion_v1_2026-12-07",
+  "standalone": "v2-2026-12-06-standalone",
+  "features": "v2-user-features-2026-12-07-01",
+  "candidates": "v2-full-candidates-2026-12-07-01",
+  "T1": "1597015523.53",
+  "T2": "1598650255.457",
+  "session_gap_seconds": 3600,
+  "h_sparse": 12,
+  "expected_trace_positions": 12530806,
+  "expected_history_events": 11562780,
+  "expected_fate_records": 6497365,
+  "expected_original_targets": {"train": 6998305, "validation": 137817, "test": 235846},
+  "expected_fixed_users": {"train": 5747, "validation": 760, "test": 669},
+  "expected_no_target_users": {"train": 0, "validation": 13, "test": 17},
+  "session_denominator": "One observed segment per original session intersecting its fixed user's target time window. Include incomplete, excluded and unknown-boundary segments. Use evidence inside that window to confirm either end.",
+  "ranking_duplicates": "Keep all original positions in the denominator. Only the representative can be scored. Preserve alias and original exclusion reasons.",
+  "ranking_scope": "Report each fixed partition; validation/test are the common ranking evaluation sets and train is a data-scope diagnostic.",
+  "history_groups": "Use original target h; zero=0, sparse=1..12, other>12, unknown separate. Users may contribute to more than one group.",
+  "completion_scope": "Day 5 qualification and coverage only, building on the independently accepted user feature run. Rule-defined session boundaries, not observed true exits."
+}

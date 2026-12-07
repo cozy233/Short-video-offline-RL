@@ -1,0 +1,7 @@
+{
+  "rule_version": "original_target_candidate_coverage_v1_2026-12-07",
+  "candidate_run_id": "v2-full-candidates-2026-12-07-01",
+  "expected_original_targets": {"train": 6998305, "validation": 137817, "test": 235846},
+  "unit": "original_target_positions",
+  "input_binding": "SHA-bound original target registry and accepted per-position candidate output; retain all merged/excluded original locations."
+}

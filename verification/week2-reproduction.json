@@ -1,0 +1,126 @@
+{
+  "scope": "Aggregate results from the completed week-two full run. Original local paths are omitted for publication.",
+  "run_id": "v2-week2-from-raw-20261207-01",
+  "status": "PASS",
+  "started_at_beijing": "2026-12-07T14:00:37.748267+08:00",
+  "finished_at_beijing": "2026-12-07T14:57:13.515460+08:00",
+  "python": "3.13.13",
+  "settings": {
+    "T1": "1597015523.53",
+    "T2": "1598650255.457",
+    "rule_version": "confirmed_preprocessing_v2_2026-12-06",
+    "training": {
+      "min_user_frequency": 1,
+      "min_video_frequency": 2,
+      "long_tail_max_frequency": 214,
+      "filtering_mode": "once"
+    }
+  },
+  "raw_inputs": {
+    "big_matrix.csv": {
+      "size_bytes": 1083521226,
+      "sha256": "4ee1a72ff9ce4e86ef50525da9dfd7aefcefa717b37c9d570010f689c42f4ef9"
+    },
+    "item_categories.csv": {
+      "size_bytes": 113130,
+      "sha256": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
+    },
+    "item_daily_features.csv": {
+      "size_bytes": 85855213,
+      "sha256": "45943d63c44652b6403f3a4f78c7225e1afe7916bab17d9a674d7979245e085b"
+    },
+    "user_features.csv": {
+      "size_bytes": 744174,
+      "sha256": "c03ce5c6e90c50407b45585bde983db3079492346f7fa676d860777abfd783f4"
+    }
+  },
+  "output_records_by_scope": {
+    "raw_full": 12530806,
+    "quality_full": 11562780,
+    "quality_train": 6497365,
+    "filtered_train": 6496786
+  },
+  "history_events": 11562780,
+  "target_feature_rows": 7371968,
+  "frozen_videos": 7261,
+  "training_sessions": {
+    "denominator": 270640,
+    "eligible": 118653,
+    "eligible_steps": 1671142
+  },
+  "comparison": {
+    "status": "PASS",
+    "checked": 96,
+    "failed": 0,
+    "by_method": {
+      "all_selected_json_business_fields": 22,
+      "complete_configuration_sha256_matches_completed_run": 1,
+      "complete_core_check_sha256_matches_completed_run": 1,
+      "all_derived_core_inputs_must_belong_to_new_output_directory": 1,
+      "complete_file_sha256": 52,
+      "complete_file_sha256_matches_core_configuration": 14,
+      "new_stage_production_record_must_pass": 3,
+      "current_source_sha256_matches_new_statistics_registration": 2
+    },
+    "real_positions_spot_checked": 8
+  },
+  "config_sha256": "ff8e8102ba602498656f67eca031440078226f5dbdefb8010238092a07c9b3fb",
+  "rule_sha256": "f33ce4ecafab0881638db8281ef66c428292b955a3c1ba899931b99c75d9397a",
+  "full_run_source_sha256": {
+    "candidate_coverage.py": "9aa6c09b6d5690a3ed72c06e49b0afa0548d2521f3a24c9075ff413475e6f466",
+    "candidates.py": "2664d3934524d8022337039e60d72a418cc1fd674673b0c55d0146121e965148",
+    "checks/check_candidate_coverage.py": "b3c04d8580784c10259e6562fdb1c736a04eff558c2aa0d23dbf4476e7de5f08",
+    "checks/check_candidates.py": "d7f373c985a37a9972a6a31e4e19cac839300b9d294dcc066b9c7c528180fb7e",
+    "checks/check_day4_deliverables.py": "6b856db67806effa417f4a18dd6cd0b0e2c8ab87531fbdcbc65cbe799ea4e210",
+    "checks/check_day4_delivery_docs.py": "89d9370f793c8f8150ab25de3dc182a5c3b7dac6849ec40a6d6d86f052840e32",
+    "checks/check_day5_completion.py": "d2d39e64ca1c6aaa98fdad237b4f076196c31213624846d34a89da1a399682a2",
+    "checks/check_full_candidates.py": "350e47f9a6df8c1d8df055f5af8f8372e5aa24f1deec98daaf7f0aa923be7667",
+    "checks/check_semantic_sources.py": "988fe2d51e87f8cd7b974ef11dfd0205ed99232b1b13585ab8680e52393be4dd",
+    "checks/check_user_features.py": "4eff0b327324381a9d00b8c22ecbd1b69432a5bfef4f52ee834896084645012d",
+    "checks/check_user_profile_availability.py": "b2f4f918285aba51c9a511b3fb5d3b2f2dd4944c75631911b2b5ca3873aa50e4",
+    "checks/check_video_attributes.py": "fcf904dd8ee616370617f7e4ee60d204f81835b93d4df8420e2722c3f04b3efc",
+    "checks/check_video_library.py": "bd1bbc2b05d8a37e066f47ac743873a5f773ed1624cdbf865361b8fcaca8d28b",
+    "checks/check_video_library_repeat.py": "73962df2244ffabf322ea2342cf90312c7ca661eb076033b901200113c465d68",
+    "checks/v2_checks.py": "f43e7206658ba920b8544f977a036ee163f22fba18136422fb5736d3f904d996",
+    "clean.py": "9c0186a717d57000cb03d051d0ab1ae7f1f5b8608449896e43ca24a8404b6943",
+    "common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95",
+    "day5_completion.py": "7017ce587ce9c47c27745e9ac6dd054762b950127da4be9e8bea4b164f08deef",
+    "day5_ranking.py": "751cbfccd997e23b5f8ac0f93387e945db2d2739584b99fc938bb8b5984d6ce0",
+    "day5_sessions.py": "73c149cde0d0262d56748395caf9cda18f3c28e43d786e1e53b91046716a7406",
+    "frequency.py": "8ae3efc82cdbb40366a17a15085f20c3d77c8c5ed5a71f738581ff8984b651f6",
+    "full_candidates.py": "994a79c0a5f98502746e4bf2c02f605a7446496cc32eddca6b241955d981435f",
+    "history.py": "22952ca75671a3015842581fa209daf858310ea537e7dd43fca017ce544c13c0",
+    "raw_features.py": "07bf084c58f741320b6bad13ca974233a751730564a82c0e18984f8f4f27fbac",
+    "raw_inputs.py": "af96b10b64a717cf11ba54cbc8dda4748e5e0c97f12e6da39ff54987ef01b991",
+    "raw_processors/__init__.py": "7a4d560ed8919c7094b89065bd3d6cfb24cf50a49c6413b20a96525a08979c48",
+    "raw_processors/assign.py": "676d3da66ab0458cd9666b9d3be77159d090711c1ad373315dcf0c2bd8a01f7f",
+    "raw_processors/identity.py": "50bfcd4864383ba213185c62b7eac27b8cddb889f1d69964b0ed8e1312845967",
+    "raw_processors/quality.py": "13061457508570621b5150974acf8f472b1f3e04050dbb29801748b126efa008",
+    "raw_processors/registry.py": "710228a71f4d6e9e86b1447752af8ac2227e1b44b621c2bd1da284868ebf2e18",
+    "raw_statistics.py": "a307492777eff8d5caf4086ed72f405d5c004ff65f327d2a0ab4637d7919b079",
+    "rebuild_from_csv.py": "288c8b4bf1ed26a362e9b11d4c1ac9ee372eaf2554fb1944e4ec6743d9c80336",
+    "report.py": "b0599e21f25460ff06356c319aecb820431256cf80b02bffedc76f0e2aff998f",
+    "run.py": "37893a6f7f6122c204c6b47dc01c5cbc7d5afed0f76be79db3d504d57f49148c",
+    "schema.py": "ca4767c67d87f94f6da13f1e3d13cc310dbbe69a77bd047ae4e9b23fcd29c118",
+    "single_step_coverage_audit.py": "599b5e4acc142add652aa6c300cc44c21eb9001536b7e09fb8859fbc29603bcb",
+    "split.py": "ff82deb259d03d0fb1f0cd6618f4a020fdded530a439a7d6e1d5d249b4942f21",
+    "stats.py": "2213a664e6d0d410e535e9271fb732c804ef04d7ae5afb937018cb14e3af0586",
+    "stats_metrics.py": "2a95459e13d2b4402dafbeb7c001f68e08b722d109abbc45320a96cd149ebec7",
+    "tests/test_candidate_coverage.py": "011732e1e3634faaf0c0ccd93a432c5d3bb7a4de88b4ad70dd561b7f9ef266fc",
+    "tests/test_candidates.py": "571549ea79e28b14462e81ead2a5dbf4b330d428f9f754a8b5b0f61e9f60eec4",
+    "tests/test_day5_integration.py": "c8a3c8016e0708f8aa1400b4c461608d2fa0c2b2b6df12820ed04d7420df3dff",
+    "tests/test_day5_ranking.py": "8a22ec512f82b7a78c9d292241dd2a5bbaad6b8e4898f7d24c84185708432400",
+    "tests/test_day5_sessions.py": "7deb598dd1567d5a0e91bf6a9785f443907a06c9fd690bbfedd40d38d0042728",
+    "tests/test_from_raw_cli.py": "9428a73421c7ee7ef1191ff86fa0cdb558ca797d4402b2c0a118b844b384acde",
+    "tests/test_full_candidates.py": "6c5fcae92681395aa8b8bcac3400aafdc5047feef6ae4c275e264f5a96241362",
+    "tests/test_raw_features.py": "928a650f494250c68774175df99886401d25979576f337ef6f588d555b4f0c90",
+    "tests/test_single_step_coverage_audit.py": "3b9c48ecf3a9d1720951be644b31b8700a1427398f944285a657544bd699238d",
+    "tests/test_user_features.py": "39762c352392b7c8c6cb19e60409bbb42d103d8572d427756605eaf63a2c7411",
+    "tests/test_v2_examples.py": "60f12098a54bad6fa299a93ffb8d9c9dedcc07e09f18c3df10c602fbc02fa8e7",
+    "tests/test_video_attributes.py": "9e784b87ada87276d3102cd6044016bff8188e390f88dd99ba78eec953fc5aec",
+    "tests/test_video_library.py": "ecf3de1297dcc5efe7d56a4238882fdf322694716811754996761014e5880365",
+    "user_features.py": "5f2577e850e4f5ca75c2e36c6b5f6ebc8b88767db90958629672dc675f1afa11",
+    "video_attributes.py": "99509bb1a24605df9301898d25ecc6b8a54668dcafff85360f96642ed60dfb5e",
+    "video_library.py": "d26b88bd3c29309f1ced752cc91dc3b19721a90f9608fbcf0308b5348c47cf96"
+  }
+}

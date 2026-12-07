@@ -1,0 +1,10 @@
+{
+  "rule_version": "full_attributes_codes_candidates_v1_2026-12-07",
+  "upstream_run_id": "v2-2026-12-06-standalone",
+  "attribute_run_id": "v2-video-attributes-2026-12-06-01",
+  "library_id": "v2-video-library-2026-12-07-01",
+  "expected_raw_records": 12530806,
+  "expected_training": {"records": 6496786, "videos": 7261},
+  "expected_original_targets": {"train": 6998305, "validation": 137817, "test": 235846},
+  "input_binding": "Use SHA-bound records from the registered frozen library, accepted attribute run and standalone independent audit."
+}

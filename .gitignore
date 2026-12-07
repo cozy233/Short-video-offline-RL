@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+/week2-smoke*/
+/week2-result*/
+/第二阶段/raw/
+/dataset/

@@ -1,0 +1,29 @@
+{
+  "attribute_rule_version": "video_attributes_v1_2026-12-06",
+  "preprocessing_rule_version": "confirmed_preprocessing_v2_2026-12-06",
+  "upstream_run_id": "v2-2026-12-06-standalone",
+  "upstream_audit": "第二阶段/统计依据/v2独立运行核对_2026-12-06.json",
+  "expected_training": {"records": 6496786, "videos": 7261},
+  "inputs": {
+    "filtered_train": {
+      "path": "第二阶段/预处理数据/v2-2026-12-06-standalone/filtered_train.csv",
+      "sha256": "449c642123e96f1d3bc7c1345be772ca7db79137a4cee750017722873fe35aad"
+    },
+    "category": {
+      "path": "dataset/dataset/data/item_categories.csv",
+      "sha256": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
+    },
+    "daily": {
+      "path": "dataset/dataset/data/item_daily_features.csv",
+      "sha256": "45943d63c44652b6403f3a4f78c7225e1afe7916bab17d9a674d7979245e085b"
+    },
+    "rule": {
+      "path": "第二阶段/预处理数据/v2-2026-12-06-standalone/snapshots/rule.json",
+      "sha256": "f33ce4ecafab0881638db8281ef66c428292b955a3c1ba899931b99c75d9397a"
+    },
+    "upstream_config": {
+      "path": "第二阶段/预处理数据/v2-2026-12-06-standalone/snapshots/config.json",
+      "sha256": "ff8e8102ba602498656f67eca031440078226f5dbdefb8010238092a07c9b3fb"
+    }
+  }
+}

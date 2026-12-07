@@ -1,0 +1,24 @@
+{
+  "rule_version": "video_library_v1_2026-12-07",
+  "preprocessing_rule_version": "confirmed_preprocessing_v2_2026-12-06",
+  "upstream_run_id": "v2-2026-12-06-standalone",
+  "attribute_run_id": "v2-video-attributes-2026-12-06-01",
+  "upstream_audit": "第二阶段/统计依据/v2独立运行核对_2026-12-06.json",
+  "attribute_audit": "第二阶段/统计依据/视频属性与训练关联独立核对_2026-12-06.json",
+  "expected_training": {"records": 6496786, "videos": 7261},
+  "known_category_ids": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],
+  "inputs": {
+    "filtered_train": {
+      "path": "第二阶段/预处理数据/v2-2026-12-06-standalone/filtered_train.csv",
+      "sha256": "449c642123e96f1d3bc7c1345be772ca7db79137a4cee750017722873fe35aad"
+    },
+    "attributes": {
+      "path": "第二阶段/预处理数据/v2-video-attributes-2026-12-06-01/training_video_attributes.csv",
+      "sha256": "b287849da71bc190887f20f9b8f76581904c27b143c5c525ef0b0b98bb90cd18"
+    },
+    "category_source": {
+      "path": "dataset/dataset/data/item_categories.csv",
+      "sha256": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "rule_version": "user_features_v1_2026-12-07",
+  "upstream_run_id": "v2-2026-12-06-standalone",
+  "attribute_run_id": "v2-video-attributes-2026-12-06-01",
+  "library_id": "v2-video-library-2026-12-07-01",
+  "history_limit": 10,
+  "preference_window_seconds": 432000,
+  "session_gap_seconds": 3600,
+  "decimal_precision": 80,
+  "preference_comparison_tolerance": 1e-12,
+  "expected_original_rows": 12530806,
+  "expected_history_members": 11562780,
+  "expected_original_targets": {"train": 6998305, "validation": 137817, "test": 235846},
+  "input_binding": "SHA-bound standalone clean/history outputs, accepted all-source attributes and official frozen library; no filtered_train history extraction",
+  "sequence_padding": "left",
+  "observation_start": "minimum exact timestamp of all original trace positions; not each user's first interaction",
+  "feedback_visibility": "approved sequential-interaction project assumption; not verified collection semantics"
+}

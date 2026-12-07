@@ -1,0 +1,26 @@
+[
+  {
+    "module": "identity.py",
+    "archive_source": "历史归档/ba05abd-旧版代码/第二阶段/预处理代码/规范身份与检查时间.py",
+    "archive_sha256": "833510ff5a3a5928fa686106e2a4b083a996c07d44db78463c7df59fd150ea3f",
+    "migration": "Preserve calculation helpers; omit historical CLI, Git calls and inferred project root."
+  },
+  {
+    "module": "assign.py",
+    "archive_source": "历史归档/ba05abd-旧版代码/第二阶段/预处理代码/固定用户组与目标归属.py",
+    "archive_sha256": "c882ed2fa7f88e4d051e6e5f7d23463989d3b11550143345cd641d6e64c1bc1b",
+    "migration": "Preserve calculation helpers; omit historical CLI, Git calls and inferred project root."
+  },
+  {
+    "module": "registry.py",
+    "archive_source": "历史归档/ba05abd-旧版代码/第二阶段/预处理代码/登记原归属与原目标位置.py",
+    "archive_sha256": "7ee5bf43d7e1bff78760286bc93f0e9244eaa31e41848e71cb2cded934ff2b7f",
+    "migration": "Preserve calculation helpers; omit historical CLI, Git calls and inferred project root."
+  },
+  {
+    "module": "quality.py",
+    "archive_source": "历史归档/ba05abd-旧版代码/第二阶段/预处理代码/质量处理完整记录.py",
+    "archive_sha256": "4d114983e0796febc5bdfa56ceed251c5d6daa3d7e5993b1fb2e3642414f9188",
+    "migration": "Preserve calculation helpers; omit historical CLI, Git calls and inferred project root."
+  }
+]

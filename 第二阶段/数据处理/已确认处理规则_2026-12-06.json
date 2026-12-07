@@ -1,0 +1,131 @@
+{
+  "record_kind": "confirmed_preprocessing_policy_declaration",
+  "rule_version": "confirmed_preprocessing_v2_2026-12-06",
+  "confirmed_date_beijing": "2026-12-06",
+  "written_at_beijing": "2026-12-06T21:35:49.355777+08:00",
+  "authorization": "用户已确认六部分清单并明确要求统一加入项目；本次规则同步，不重跑全量或提交Git。",
+  "status": {
+    "rules_confirmed": true,
+    "declaration_written": true,
+    "production_pipeline_adapted": false,
+    "new_full_run_completed": false,
+    "git_committed": false
+  },
+  "evidence": {
+    "side_chat_copy": "版本记录/处理设定同步_2026-12-06/侧聊确认原文.txt",
+    "side_chat_sha256": "7f544e6794d9aba832f4bdb11464ad58360a471ad86c9ecc626a00893ff6533e",
+    "before_manifest": "版本记录/处理设定同步_2026-12-06/同步前登记.json"
+  },
+  "compatibility": {
+    "runtime_parameters": false,
+    "legacy_runners_compatible": false,
+    "legacy_files_preserved": true,
+    "required": "适配新代码、小样验证、专用参数和新run_id；不能把本声明直接传给旧脚本。"
+  },
+  "input_scope": "第2天完整主表及可追溯质量表示；包括非目标记录，不仅目标时间窗。",
+  "time": {
+    "timestamp": "原Unix秒及精确文本保留；用于排序、间隔、窗口和既定切点。",
+    "recommendation_date": "timestamp转换UTC+08:00后提取日历日期",
+    "time": "展示和校验；不再加8小时",
+    "original_date": "原值保留追溯和差异核查",
+    "start_end_semantics": "不认定真实起止；不作为项目假设下历史生成的前置条件"
+  },
+  "deduplication": {
+    "basis": "项目字段合并假设，不是官方已证明同一事件",
+    "original_fields": [
+      "user_id",
+      "video_id",
+      "play_duration",
+      "video_duration",
+      "time",
+      "date",
+      "timestamp",
+      "watch_ratio"
+    ],
+    "order": [
+      "原8列完全相同先合并为1条",
+      "仅date不同其余7列相同再合并为1条",
+      "在同一合并后基准上分别判定反馈冲突组与同时间不同视频组，按并集排除",
+      "不同时间的真实重复观看保留"
+    ],
+    "representative": "最小原定位，仅为复现，不表示更早发生",
+    "mapping": "全部原记录→代表记录及去向；原目标定位、全部原date和排除原因保留",
+    "session": "异常中间位置保留，不能删除后重拼两端",
+    "conflict_group_basis": "第3/4类共同使用前两类合并后、任一冲突组排除前的数据；保留重叠问题原因，唯一排除量按并集计。",
+    "excluded_groups": {
+      "feedback_conflict": "同用户/视频/时间但反馈不同，相关整组排除于派生有序范围",
+      "different_videos_same_time": "同用户/时间但视频不同，相关整组排除于派生有序范围"
+    }
+  },
+  "history": {
+    "basis": "sequential_interaction_modeling_assumption",
+    "assumption": "上一轮反馈取得后再进行下一轮推荐",
+    "h": "合并及相关排除后、低频和完整会话筛选前，严格早于当前timestamp的保留可观察历史条数",
+    "all_allowed_user_history": true,
+    "include_non_target_and_out_of_library_history": true,
+    "include_current_feedback": false,
+    "same_timestamp_mutual_history": false,
+    "source_row_tie_break": false,
+    "truncate_h_to_10": false,
+    "future_user_total": false,
+    "all_unknown_due_to_unverified_event_semantics": false,
+    "uncomputable": "保留未知及具体原因，不填0",
+    "result_label": "项目顺序假设下的可观察h，不称源实时反馈已验证",
+    "validation_test": "此前历史可作后续输入，不拟合模型/向量/词典/阈值/尺度",
+    "old_H1": "旧版全unknown作为旧运行证据保留，不作为当前生成h的阻断条件",
+    "original_target_registration_scope": "逐N3原目标登记h及去向，合并前位置不消失；用于位置覆盖和零/稀疏汇总时仍用原目标分母。"
+  },
+  "numeric": {
+    "play_duration": "可解析、有限、非负；保留真实0及合法极值，不设任意删除上限",
+    "main_video_duration": "依赖时长的用途要求可解析、有限、严格为正",
+    "watch_ratio": "原值有限非负可用，保留>1，不截断不覆盖",
+    "missing": "原值、分字段可用标记和原因保留，不统一填0",
+    "units": "原毫秒保留；派生秒=原值/1000",
+    "recompute": "两时长有效时重算比值，仅作诊断，不覆盖原w",
+    "unexplained": "合法值保留，成因继续登记，不阻塞预处理"
+  },
+  "attributes": {
+    "category": "固定属性假设，多标签保留，标签内去重",
+    "main_length": "逐次反馈核对和达到长度指示",
+    "daily_length": "每视频唯一有效正长度转秒，按固定属性使用；缺失冲突0占位+不可用标记，不算真实0，不主表补填，不因此删视频",
+    "upload_dt": "有效唯一，严格早于timestamp派生推荐日期；同日排除；仅候选过滤",
+    "visible_status": "不用当前快照还原历史上下线",
+    "user_profile": "首版暂不输入，用户偏好由推荐前历史计算",
+    "daily_aggregates": "仅概况统计，不入当前状态，不作个人反馈",
+    "semantic_vectors": "来源未明确暂不输入，可学习ID向量不冒称语义向量"
+  },
+  "model_inputs": {
+    "SASRec": "最近10条历史视频ID",
+    "full_CQL": "近期历史、过去5天类别偏好、近期统计及内容表示；其他既定模型范围不变"
+  },
+  "training_parameters": {
+    "min_user_frequency": 1,
+    "min_video_frequency": 2,
+    "filtering_mode": "once",
+    "long_tail_max_frequency": 214,
+    "numeric_parameters_changed": false,
+    "frequency_basis": "新版处理后规定训练用户且timestamp<T1交集，低频前同份数据计算两频次",
+    "sets_and_evidence": "频次、筛选结果和长尾集合按新输入重算，复核分布依据；不静默改已定数字，不用验证测试成绩选择",
+    "h_sparse": null,
+    "h_sparse_status": "等待新版训练侧筛选前项目h分布",
+    "h_sparse_distribution_scope": "新版质量处理后、低频前训练交集的保留代表交互，每条一次；已知/未知分布分母为新版同范围N，不以原目标重复位置加权。",
+    "original_target_h_distribution": "如另报逐原目标h分布，明确原N3位置范围与原分母；不能混作训练频次或阈值拟合分布。"
+  },
+  "preservation": {
+    "raw_data": true,
+    "N1_N2_identity_time_split": true,
+    "fixed_users_original_targets_no_target_registry": true,
+    "original_denominators": true,
+    "old_outputs_params_code_evidence_snapshots": true,
+    "new_outputs_separate": true,
+    "old_dates_hashes_not_backfilled": true
+  },
+  "rerun_order": [
+    "先适配代码与小样核验",
+    "全量合并排除、映射原因和逐步数量",
+    "原目标h及训练筛前频次分布",
+    "沿用已定参数重跑低频筛选和长尾集合，按训练h确定h_sparse",
+    "重算变化范围六项统计，原始全量作基准",
+    "以新版上游首次正式建立视频库/编码/属性/候选覆盖/用户特征/会话资格"
+  ]
+}
