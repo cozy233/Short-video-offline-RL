@@ -1,5 +1,9 @@
 # 从四份原始 CSV 生成第二周数据与特征
 
+原始输入来自 KuaiRec。[下载 KuaiRec 完整数据集（ZIP）](https://zenodo.org/records/18164998/files/KuaiRec.zip) · [作者的数据说明](https://kuairec.com/#download-the-data)
+
+下载后打开 `KuaiRec 2.0/data/`。四份输入 CSV 在官方 ZIP 中的未压缩字节数与 CRC32 已逐一匹配本项目使用的原表。需要核验解压文件时，可以对照[项目登记的四表 SHA-256](../../verification/week2-reproduction.json)。
+
 使用 Python 3.11 或更新版本的标准库。克隆或下载本仓库后进入 `第二阶段/数据处理`（能看到 `run.py`）打开终端，再运行下文命令。准备两个路径：`--raw-dir` 指向直接包含以下四个文件的目录，`--output-dir` 指向一个新的或空的目录。两个目录应彼此独立。输出包含完整中间表，请预留至少 40 GB 可用空间。
 
 | 文件 | 用途 |
@@ -9,14 +13,13 @@
 | item_daily_features.csv | 日级统计、视频属性及上传日期核查 |
 | user_features.csv | 静态画像的字段、数值和历史可用性核查。模型输入沿用已确认的近期行为特征。 |
 
-16 条合成交互的小样使用仓库自带的 `tests/fixtures/headers`。全量命令示例中的 `../raw` 对应仓库中的 `第二阶段/raw`。可以将 `--raw-dir` 和输出路径换成自己的绝对路径。
+全量命令示例中的 `../raw` 对应仓库中的 `第二阶段/raw`。可以将 `--raw-dir` 和输出路径换成自己的绝对路径。
 
 ```powershell
-python -B -X utf8 tests/test_from_raw_cli.py --source-headers tests/fixtures/headers --work-dir "../../week2-smoke"
 python -B -X utf8 run.py --raw-dir "../raw" --output-dir "../../week2-result"
 ```
 
-第一条命令用四张表的表头生成 16 条合成交互，检查分区、合并、筛选、推荐前历史、视频编码及完整会话。该命令的工作目录必须尚未创建。第二条命令使用实际全量 CSV。成功时输出目录有 `completed.json`；遇到错误可从终端和 `failure.json` 查看失败阶段。已有产出会保留，重新执行请指定新目录。
+成功时输出目录有 `completed.json`；遇到错误可从终端和 `failure.json` 查看失败阶段。已有产出会保留，重新执行请指定新目录。
 
 | 输出位置 | 可以检查的内容 |
 | --- | --- |

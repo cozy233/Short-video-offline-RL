@@ -2,22 +2,14 @@
 
 入口 `run.py --raw-dir` 从四份原始 CSV 依次生成标准化交互、训练集、冻结视频库、推荐候选、用户特征和会话资格。实现使用 Python 3.11 及以上版本的标准库。
 
-## 运行合成小样
+## 运行完整数据集
 
-从仓库根目录执行以下命令。小样只使用仓库内四张表的字段名，生成 16 条合成交互，断言合并、划分、历史顺序、动作编码和完整会话的结果。为每次执行选择一个尚未创建的工作目录。
+下载并解压 KuaiRec，将四张原表放在同一目录。[下载 KuaiRec 完整数据集（ZIP）](https://zenodo.org/records/18164998/files/KuaiRec.zip) · [作者的数据说明](https://kuairec.com/#download-the-data)
+
+从仓库根目录执行以下命令。将 `../raw` 换成实际存放四份 CSV 的目录，`../../week2-result` 换成新的空输出目录。文件名、输入用途及输出位置见[从原始 CSV 复现](从原始CSV复现.md)。
 
 ```shell
 cd "第二阶段/数据处理"
-python -B -X utf8 tests/test_from_raw_cli.py --source-headers tests/fixtures/headers --work-dir "../../week2-smoke"
-```
-
-成功时终端显示 `PASS: raw CLI, merge, split, history, filtered actions and complete session`。质量处理后保留 15 条交互，训练交集有 5 条，一次低频筛选后有 4 条。
-
-## 运行完整数据集
-
-在同一代码目录执行以下命令。将 `../raw` 换成实际存放四份 CSV 的目录，`../../week2-result` 换成新的空输出目录。文件名、输入用途及输出位置见[从原始 CSV 复现](从原始CSV复现.md)。
-
-```shell
 python -B -X utf8 run.py --raw-dir "../raw" --output-dir "../../week2-result"
 ```
 

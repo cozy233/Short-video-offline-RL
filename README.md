@@ -2,6 +2,10 @@
 
 本项目从用户观看日志构造每次推荐之前可用的历史，按固定用户组及时间窗口划分数据，再生成训练视频库、合法候选、用户特征和会话资格。当前已完成前两阶段的数据处理、全量复现与建模设计。SASRec、CQL 的正式训练及模型评估属于后续阶段。
 
+## 数据集
+
+使用 KuaiRec 短视频推荐数据集。原始主交互表包含 7,176 位用户、10,728 个视频和 12,530,806 条观看记录。全量处理使用压缩包内的 `big_matrix.csv`、`item_categories.csv`、`item_daily_features.csv` 和 `user_features.csv`。[下载 KuaiRec 完整数据集（ZIP）](https://zenodo.org/records/18164998/files/KuaiRec.zip) · [作者的数据说明](https://kuairec.com/#download-the-data)
+
 ## 查看代码与结果
 
 | 内容 | 入口 |
@@ -12,22 +16,12 @@
 | 统计结果与强化学习设计 | [数据统计分析报告](第二阶段/数据统计分析报告.md) · [强化学习建模要素设计说明](第二阶段/强化学习建模要素设计说明_2026-12-07.md) |
 | 本周验收 | [第7天交付与一致性核对](第二阶段/第7天交付与一致性核对_2026-12-07.md) · [全量复现结果与输入指纹](verification/week2-reproduction.json) |
 
-## 先用 16 条合成交互跑通
+## 用原始 CSV 复现全量结果
 
-需要 Python 3.11 或更高版本，仅使用标准库。克隆或下载仓库，从仓库根目录执行：
+使用 Python 3.11 或更高版本，仅需标准库。解压数据集，将 `KuaiRec 2.0/data/` 里的上述四份 CSV 放在仓库的 `第二阶段/raw/`，在仓库根目录执行以下命令。输出目录应为空，请预留至少 40 GB 空间。[已验收版本的四表 SHA-256](verification/week2-reproduction.json)
 
 ```shell
 cd "第二阶段/数据处理"
-python -B -X utf8 tests/test_from_raw_cli.py --source-headers tests/fixtures/headers --work-dir "../../week2-smoke"
-```
-
-小样从仓库附带的四份 CSV 表头构造数据，经过真实入口执行清洗、划分、特征生成和会话检查。预期四个范围的记录数依次为 **16、15、5、4**，终端末行以 `PASS: raw CLI` 开头。再次运行请使用新的工作目录。
-
-## 用原始 CSV 复现全量结果
-
-将 `big_matrix.csv`、`item_categories.csv`、`item_daily_features.csv` 和 `user_features.csv` 放到同一目录，在含 `run.py` 的目录执行以下命令，按实际情况替换路径。原始数据由运行者提供，为输出预留至少 40 GB 空间。
-
-```shell
 python -B -X utf8 run.py --raw-dir "../raw" --output-dir "../../week2-result"
 ```
 
