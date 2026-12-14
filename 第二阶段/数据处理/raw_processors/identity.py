@@ -1,5 +1,5 @@
 # Computational helpers migrated from the local archive; historical CLI omitted.
-"""第2天第1步：保留原字段，另列规范身份、时间检查与固定切点比较。"""
+"""第二阶段数据处理模块的身份与时间核查环节（第 2 天第 1 步）。保留原始字段并追加规范 ID、时间戳解析状态及时间窗，另存身份或时间异常的记录。"""
 import csv
 import hashlib
 import io
@@ -19,6 +19,7 @@ BEIJING = timezone(timedelta(hours=8))
 
 
 def normalize_id(text):
+    """从原始 ID 文本 text 返回规范数字字符串与解析状态，合法值去前导零并保留零，缺失或格式无效时规范值为 None。"""
     stripped = text.strip()
     if not stripped or stripped.lower() in NULL_TOKENS:
         return None, 'missing'
@@ -28,6 +29,7 @@ def normalize_id(text):
 
 
 def parse_timestamp(text):
+    """解析文本 text 中的精确时间戳，返回有限 Decimal 值与状态码，缺失、不可解析或非有限时数值为 None。"""
     stripped = text.strip()
     if not stripped or stripped.lower() in NULL_TOKENS:
         return None, 'missing'
@@ -39,19 +41,24 @@ def parse_timestamp(text):
 
 
 def classify_time(value, t1, t2):
+    """返回时间戳 value 相对切点 t1、t2 所属的时间窗，等于切点归入以该切点开始的窗口，value 为 None 时返回空串。"""
     if value is None:
         return ''
     return 'before_T1' if value < t1 else 'T1_to_T2' if value < t2 else 'from_T2'
 
 
 class HashingRaw(io.RawIOBase):
+    """包装二进制输入流，在读取数据的同时累计已读字节数和 SHA-256 摘要。"""
     def __init__(self, raw):
+        """以可读二进制流 raw 初始化读取器，将摘要和已读字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def readable(self):
+        """返回 True，表示该包装流支持读取。"""
         return True
 
     def readinto(self, target):
+        """从底层流向可写缓冲区 target 读取数据，更新实际已读字节的摘要与计数，返回底层流报告的读取长度。"""
         n = self.raw.readinto(target)
         if n:
             self.digest.update(memoryview(target)[:n])
@@ -60,10 +67,13 @@ class HashingRaw(io.RawIOBase):
 
 
 class HashingTextWriter:
+    """将文本编码后写入二进制流，同时记录写入字节的 SHA-256 摘要和总数。"""
     def __init__(self, raw):
+        """以可写二进制流 raw 初始化写入器，将摘要和写入字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def write(self, text):
+        """将字符串 text 编为 UTF-8 并完整写入底层流，更新字节摘要和计数，返回写入的字符数。"""
         data = text.encode('utf-8')
         if self.raw.write(data) != len(data):
             raise OSError('Incomplete write')
@@ -73,6 +83,11 @@ class HashingTextWriter:
 
 
 def process_csv(source, output, exceptions, *, t1=DEFAULT_T1, t2=DEFAULT_T2, source_id='F1', progress_every=2_000_000):
+    """从 source 指定的原始交互 CSV 解析身份和时间，将完整记录写入 output，身份或时间戳无效的记录另写入 exceptions。
+
+    t1、t2 是划分时间窗的两个精确切点，source_id 为附加到每行的来源标识，progress_every 是打印进度的记录间隔（0 关闭）。
+    返回输入输出指纹、字段状态计数、核查结果、精确时间戳范围及样例。
+    """
     source, output, exceptions = (Path(p).resolve() for p in (source, output, exceptions))
     if len({source, output, exceptions}) != 3:
         raise ValueError('Source and outputs must be distinct')
@@ -150,6 +165,7 @@ def process_csv(source, output, exceptions, *, t1=DEFAULT_T1, t2=DEFAULT_T2, sou
 
 
 def file_sha256(path):
+    """分块读取 path 指定文件，返回其 SHA-256 摘要的十六进制字符串。"""
     h = hashlib.sha256()
     with Path(path).open('rb') as stream:
         for block in iter(lambda: stream.read(4*1024*1024), b''):

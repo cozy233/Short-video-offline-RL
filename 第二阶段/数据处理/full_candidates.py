@@ -1,4 +1,4 @@
-"""Check boundaries first, then reproduce attributes/codes and all target positions."""
+"""第二阶段数据处理模块的全量候选生成环节。先运行边界测试，复现视频属性与编码，再为原目标的每个位置登记候选资格及当日候选集。"""
 from __future__ import annotations
 import argparse
 from collections import Counter
@@ -32,14 +32,20 @@ ATTRIBUTE_FILES = ("video_attributes_all.csv", "training_video_attributes.csv", 
 
 
 def packed(value):
+    """将可用 JSON 表示的值 value 序列化为紧凑字符串，保留中文字符。"""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def flag(value):
+    """将可空标志 value 转为 CSV 单元格的值。None 对应空串，布尔值对应整数 0 或 1。"""
     return "" if value is None else int(value)
 
 
 def reader(stack, path, columns):
+    """打开 path 指定的输入 CSV 并核对表头的列名和顺序与 columns 相同。
+
+    stack 为管理文件关闭的 ExitStack。返回已读过表头的 CSV 读取器，迭代时每行给出一组字段值。
+    """
     stream = stack.enter_context(Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024))
     result = csv.reader(stream, strict=True)
     require(tuple(next(result)) == tuple(columns), f"输入表头异常: {path}")
@@ -47,6 +53,7 @@ def reader(stack, path, columns):
 
 
 def writer(stack, path, columns):
+    """在 path 新建输出 CSV，依 columns 的顺序写入表头，返回可继续写数据行的 CSV 写入器。文件由 ExitStack 对象 stack 管理。"""
     stream = stack.enter_context(Path(path).open("x", encoding="utf-8", newline="", buffering=1024 * 1024))
     result = csv.writer(stream, lineterminator="\n")
     result.writerow(columns)
@@ -54,6 +61,12 @@ def writer(stack, path, columns):
 
 
 def build_positions(raw_path, targets_path, trace_path, pool, output_folder, expected=None):
+    """按原始行号对齐交互、目标登记和清洗轨迹，生成每个原目标的候选判定及逐日候选集。
+
+    raw_path、targets_path 和 trace_path 分别为原始交互、原目标登记和逐位置轨迹的 CSV 路径。
+    pool 提供冻结库的逐目标判定与候选快照，output_folder 为写入两张结果表的目录。可传入 expected 核对原始行数和各分区原目标数。
+    返回字典，记录行数、各分区的合法状态与原因计数、候选天数及冻结库大小。
+    """
     output = Path(output_folder)
     require(output.is_dir() and not (output / "target_candidates.csv").exists()
             and not (output / "candidate_sets.csv").exists(), "逐位置输出已存在，拒绝覆盖")
@@ -144,6 +157,10 @@ def build_positions(raw_path, targets_path, trace_path, pool, output_folder, exp
 
 
 def run_boundaries(output):
+    """依次运行视频属性、视频库、候选规则和逐位置生成的边界测试，在目录 output 中写入日志和阶段记录。
+
+    全部通过时返回含命令、退出码和日志指纹的记录。任一测试失败时保存失败记录并抛出异常。
+    """
     started, results = now(), []
     for number, name in enumerate(("test_video_attributes.py", "test_video_library.py", "test_candidates.py", "test_full_candidates.py"), 1):
         command = [sys.executable, "-X", "utf8", "-B", str(HERE / "tests" / name)]
@@ -170,12 +187,17 @@ def run_boundaries(output):
 
 
 def checked_reference(reference):
+    """按 reference 中的路径读取文件并核对已登记的 SHA-256。匹配时返回当前文件指纹。"""
     current = fingerprint(reference["path"])
     require(current["sha256"] == reference["sha256"], f"指纹不符: {reference['path']}")
     return current
 
 
 def compare_reproduction(folder, names, references):
+    """逐个核对目录 folder 下文件名序列 names 对应的复现结果。
+
+    references 提供按文件名索引的已验收指纹。全部 SHA-256 一致时返回每个文件的实测与参考指纹记录列表。
+    """
     files = []
     for name in names:
         actual = fingerprint(folder / name)
@@ -185,6 +207,10 @@ def compare_reproduction(folder, names, references):
 
 
 def dependencies(config, pool):
+    """依配置 config 和候选池 pool 的来源记录核对全量处理所依赖的上游版本及验收记录。
+
+    返回四个映射，依次为具名处理输入、按绝对路径汇总的受保护文件、按文件名索引的属性参考输出和编码参考输出。
+    """
     library_run = load_json(pool.provenance["production_run"]["path"])
     require(library_run["upstream_run_id"] == config["upstream_run_id"]
             and library_run["attribute_run_id"] == config["attribute_run_id"]
@@ -194,6 +220,7 @@ def dependencies(config, pool):
     upstream = ROOT / "第二阶段/预处理数据" / config["upstream_run_id"]
     refs, stages = {}, {}
     def add(item):
+        """将文件指纹记录 item 按绝对路径登记到外层 refs。同一路径重复登记时核对 SHA-256 一致。无返回值。"""
         path = str(Path(item["path"]).resolve())
         require(path not in refs or refs[path]["sha256"] == item["sha256"], "同输入有冲突版本")
         refs[path] = item
@@ -229,6 +256,7 @@ def dependencies(config, pool):
 
 
 def main():
+    """读取命令行配置与运行编号，依次执行边界测试、属性和编码复现及逐位置候选生成，写入各阶段结果、指纹与运行记录。无返回值。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=HERE / "full_candidates_config.json")
     parser.add_argument("--run-id", required=True)

@@ -1,4 +1,4 @@
-"""Freeze training-only video membership, action/query indices and categories."""
+"""第二阶段数据处理模块的视频库冻结环节。以低频过滤后的训练视频确定库成员，建立动作索引、查询索引和类别编码，并提供冻结后的查询接口。"""
 from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
@@ -17,10 +17,12 @@ LIBRARY_COLUMNS = ("video_id", "original_video_id_values_json", "action_index", 
 
 
 def packed(value):
+    """将值 value 编码成紧凑的 JSON 字符串，保留中文字符。"""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def normalize_video_id(value):
+    """校验视频 ID value 为非负整数或纯数字文本，返回去除前导零的规范字符串。数值零对应的 ID 为字符串 0。"""
     if type(value) is int:
         value = str(value)
     require(isinstance(value, str) and re.fullmatch(r"[0-9]+", value) is not None, f"非法视频ID: {value!r}")
@@ -28,6 +30,10 @@ def normalize_video_id(value):
 
 
 def encode_categories(text, available=True):
+    """将标签列表的 JSON 文本 text 编码为 32 位类别向量，available 表示类别字段是否可用。
+
+    返回二元向量元组和原因代码元组。前 31 位对应已知类别，末位标记未知或不可用类别。
+    """
     bits, reasons = [0] * 32, set()
     if not available:
         return tuple([0] * 31 + [1]), ("category_unavailable",)
@@ -49,6 +55,7 @@ def encode_categories(text, available=True):
 
 
 def table(path):
+    """读取路径 path 的 CSV，校验表头和列数，逐行产出以 CSV 列名为键、单元格文本为值的字典。"""
     with Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024) as stream:
         reader = csv.DictReader(stream, strict=True)
         require(reader.fieldnames and len(reader.fieldnames) == len(set(reader.fieldnames)), "属性表头异常")
@@ -58,6 +65,7 @@ def table(path):
 
 
 def scan_training(path):
+    """读取训练交互 CSV 路径 path，核对原始与规范视频 ID。返回按规范 ID 统计的训练记录数，以及每个规范 ID 对应的原始文本集合。"""
     counts, originals = Counter(), defaultdict(set)
     with Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024) as stream:
         reader = csv.reader(stream, strict=True)
@@ -77,6 +85,7 @@ def scan_training(path):
 
 
 def write_table(path, columns, rows):
+    """在路径 path 新建 CSV，将列名序列 columns 写作表头，再写入按列排列的记录 rows，无返回值。"""
     with path.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(columns)
@@ -84,12 +93,18 @@ def write_table(path, columns, rows):
 
 
 def special_tokens(M):
+    """以正式视频数 M 构造特殊符号字典，返回动作及查询数量、PAD 和 UNK 的查询索引、空动作映射和类别编码。"""
     return {"M": M, "action_count": M, "query_count": M + 2,
             "PAD": {"query_index": 0, "action_index": None, "video_id": None, "category_bits": [0] * 32},
             "UNK": {"query_index": M + 1, "action_index": None, "video_id": None, "category_bits": [0] * 31 + [1]}}
 
 
 def build(train_path, attributes_path, output, expected=None):
+    """从训练数据和属性表冻结成员与编码，写入库表、索引表、类别词表和特殊符号文件，返回库规模、索引范围和可用性统计。
+
+    train_path 和 attributes_path 分别是训练交互 CSV 与训练视频属性 CSV 的路径，output 为已有输出目录。
+    expected 可选，给出应核对的训练视频数和记录数。
+    """
     output = Path(output)
     require(output.is_dir() and not any(output.glob("*.csv"))
             and not any((output / name).exists() for name in (*DATA_FILES, "library_manifest.json")),
@@ -132,8 +147,9 @@ def build(train_path, attributes_path, output, expected=None):
 
 
 class FrozenVideoLibrary:
-    """Read-only lookup: evaluation cannot add members or change indices."""
+    """加载并核验冻结视频库，提供已有成员、动作索引、查询索引与类别编码之间的只读查询。"""
     def __init__(self, folder):
+        """从目录 folder 加载冻结清单和编码文件，核验指纹、视频顺序、连续索引、类别向量与特殊符号，初始化查询表，无返回值。"""
         self.folder = Path(folder)
         self.manifest = load_json(self.folder / "library_manifest.json")
         require(self.manifest["frozen"] is True, "视频库未冻结")
@@ -155,25 +171,30 @@ class FrozenVideoLibrary:
         require(load_json(self.folder / "special_tokens.json") == special_tokens(self.M), "特殊符号编码不一致")
 
     def action_index(self, video):
+        """查询视频 ID video 对应的正式动作索引。空值或库外视频返回 None。"""
         return None if video is None else self._forward.get(normalize_video_id(video))
 
     def query_index(self, video):
+        """返回视频 ID video 的查询索引。None 对应 PAD 索引 0，库外视频对应 UNK 索引 M+1，库内视频对应动作索引加一。"""
         if video is None:
             return 0
         action = self.action_index(video)
         return self.M + 1 if action is None else action + 1
 
     def video_for_action(self, index):
+        """将范围为 0 到 M-1 的正式动作索引 index 反查为规范视频 ID 并返回，索引无效时抛出异常。"""
         require(type(index) is int and 0 <= index < self.M, "PAD/UNK或越界索引不是正式动作")
         return self.rows[index]["video_id"]
 
     def query_record(self, index):
+        """按查询索引 index 返回含符号类型、视频 ID 和动作索引的字典。PAD 和 UNK 的后两项为 None。"""
         require(type(index) is int and 0 <= index <= self.M + 1, "查询索引越界")
         if index in (0, self.M + 1):
             return {"token_type": "PAD" if index == 0 else "UNK", "video_id": None, "action_index": None}
         return {"token_type": "VIDEO", "video_id": self.rows[index - 1]["video_id"], "action_index": index - 1}
 
     def category_bits(self, video):
+        """返回视频 ID video 的 32 位类别元组。None 对应全零 PAD，库外视频仅置最后一位，库内视频使用冻结表中的编码。"""
         query = self.query_index(video)
         if query == 0:
             return (0,) * 32
@@ -183,6 +204,7 @@ class FrozenVideoLibrary:
 
 
 def main():
+    """从命令行读取配置路径和运行编号，核验训练及属性来源，生成并重新加载冻结库，写入运行记录并打印摘要，无返回值。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=HERE / "video_library_config.json")
     parser.add_argument("--run-id", required=True)

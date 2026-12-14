@@ -1,5 +1,5 @@
 # Computational helpers migrated from the local archive; historical CLI omitted.
-"""第2天第3步：冻结低频筛选前的固定成员、原目标位置和无目标用户登记。"""
+"""第二阶段数据处理模块的原目标登记环节（第 2 天第 3 步）。在低频筛选前登记固定用户组、原目标位置和无目标用户，并创建后续不可用原因登记表。"""
 from __future__ import annotations
 
 import csv
@@ -43,35 +43,44 @@ ID_PATTERN = re.compile(r'[0-9]+')
 
 
 def require(condition, message):
+    """检查条件 condition，成立时返回 None，失败时以 message 为错误说明抛出 ValueError。"""
     if not condition:
         raise ValueError(message)
 
 
 def canonical_user(raw):
+    """规范化用户 ID 原始文本 raw，返回去前导零的非负数字串（零保留为 '0'），格式不符时返回 None。"""
     return (raw.lstrip('0') or '0') if ID_PATTERN.fullmatch(raw) is not None else None
 
 
 def expected_group(user):
+    """根据规范用户 ID 字符串 user 重算 SHA-256 分桶，返回十进制桶号字符串和对应的固定用户组名。"""
     bucket = int(hashlib.sha256(('split_v1|42|' + user).encode('ascii')).hexdigest(), 16) % 100
     return str(bucket), 'train' if bucket < 80 else 'validation' if bucket < 90 else 'test'
 
 
 def numeric_order(user):
+    """为规范用户 ID 字符串 user 返回按数值升序排序所用的键，即（字符串长度，字符串本身）。"""
     return len(user), user
 
 
 def signature(stat):
+    """从文件状态 stat 提取设备号、inode、字节数及纳秒修改时间，按此顺序返回元组以核对文件是否变化。"""
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
 class HashingRaw(io.RawIOBase):
+    """包装二进制输入流，在读取数据的同时累计已读字节数和 SHA-256 摘要。"""
     def __init__(self, raw):
+        """以可读二进制流 raw 初始化读取器，将摘要和已读字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def readable(self):
+        """返回 True，表示该包装流支持读取。"""
         return True
 
     def readinto(self, target):
+        """从底层流向可写缓冲区 target 读取数据，更新实际已读字节的摘要与计数，返回底层流报告的读取长度。"""
         size = self.raw.readinto(target)
         if size:
             self.digest.update(memoryview(target)[:size])
@@ -80,10 +89,13 @@ class HashingRaw(io.RawIOBase):
 
 
 class HashingTextWriter:
+    """将文本编码后写入二进制流，同时记录写入字节的 SHA-256 摘要和总数。"""
     def __init__(self, raw):
+        """以可写二进制流 raw 初始化写入器，将摘要和写入字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def write(self, text):
+        """将字符串 text 编为 UTF-8 并完整写入底层流，更新字节摘要和计数，返回写入的字符数。"""
         data = text.encode('utf-8')
         if self.raw.write(data) != len(data):
             raise OSError('Incomplete CSV output write')
@@ -93,6 +105,7 @@ class HashingTextWriter:
 
 
 def read_fixed_users(path):
+    """从 path 指定的固定用户映射 CSV 核对 ID 唯一性、规范形式和分组，返回用户到（桶号，组名）的映射以及源文件指纹。"""
     before, mapping = path.stat(), {}
     with path.open('rb') as raw:
         hashed = HashingRaw(raw)
@@ -115,6 +128,10 @@ def read_fixed_users(path):
 
 
 def process_csv(source, fixed_users_source, output_dir, *, progress_every=2_000_000):
+    """读取分组后的交互表 source 与固定用户映射表 fixed_users_source，在新目录 output_dir 写入固定成员、原目标、无目标用户登记和仅含表头的原因登记。
+
+    progress_every 是打印进度的记录间隔（0 关闭）。返回输入输出指纹、登记数量、各分组统计与一致性核查结果。
+    """
     source, fixed_users_source, output_dir = (Path(path).resolve() for path in (source, fixed_users_source, output_dir))
     require(source != fixed_users_source and output_dir not in (source, fixed_users_source),
             'Input files and output directory must differ')

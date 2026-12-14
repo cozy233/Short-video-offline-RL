@@ -1,9 +1,4 @@
-"""Build downstream features from one newly generated raw-data run.
-
-The existing stage functions are deliberately reused rather than their legacy
-CLI wrappers: those wrappers bind historical acceptance records and paths.
-Only this run's core tables and the four supplied source CSVs are dependencies.
-"""
+"""第二阶段数据处理模块的下游特征生成环节。基于本轮原始 CSV 和核心处理结果，生成视频属性、冻结视频库、候选覆盖、用户特征及第 5 天的会话与资格记录。"""
 from __future__ import annotations
 
 from bisect import bisect_left
@@ -36,16 +31,21 @@ FEATURE_PARAMETERS = {
 
 
 def _inside(path, parent):
+    """解析待检查路径 path 和目录 parent，返回 path 是否等于 parent 或位于其中。"""
     return Path(path).resolve().is_relative_to(Path(parent).resolve())
 
 
 def _rows(path):
+    """从输入 CSV 文件路径 path 逐行产出字典，每个字典对应一条数据记录，键为 CSV 表头中的列名。"""
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         yield from csv.DictReader(stream, strict=True)
 
 
 def history_threshold(path, expected_total):
-    """Frozen method: nearest-rank P1 of positive prefilter training h."""
+    """从 path 指定的训练历史条数 h 分布表计算稀疏阈值。
+
+    expected_total 是低频筛选前训练位置总数，用于核对分布。返回正 h 按位置计数的第 1 百分位数（最近秩法）、秩及相关位置数。
+    """
     counts = []
     previous = -1
     for row in _rows(path):
@@ -69,14 +69,11 @@ def history_threshold(path, expected_total):
 
 
 def build(raw_dir, out, config, core_dir, inputs):
-    """Generate attributes, frozen codes, candidates, user features and Day 5.
+    """依次生成视频属性、冻结编码、候选、覆盖统计、用户特征和第 5 天结果。
 
-    ``inputs`` supplies SHA-bound ``raw``, ``category`` and ``daily`` sources,
-    plus the freshly generated ``targets``, ``fixed_users``, ``no_target_users``
-    registrations. ``core_dir`` contains the standalone-format core tables and
-    PASS stage records. Counts and the h threshold are derived from this run;
-    production dataset sizes are never substituted for small-fixture counts.
-    Existing output stage directories are rejected before any stage is run.
+    raw_dir 为原始 CSV 目录，out 为本轮输出根目录，core_dir 为其中已通过核查的核心阶段目录。
+    config 提供时间切点和可选的稀疏阈值验收值。inputs 按名称提供原始表、目标和用户登记表的路径及可选指纹。
+    返回含各阶段运行记录、训练历史稀疏阈值、原目标分母和数据缺项的字典。
     """
     raw_dir, out, core = Path(raw_dir).resolve(), Path(out).resolve(), Path(core_dir).resolve()
     require(out.is_dir() and core.is_dir() and _inside(core, out), "新核心数据必须位于本轮输出目录")
@@ -86,6 +83,7 @@ def build(raw_dir, out, config, core_dir, inputs):
     cache = {}
 
     def bound(path, declared=None):
+        """返回 path 对应文件的指纹，按文件大小与修改时间复用缓存。declared 如提供 SHA-256，则先核对其与当前指纹一致。"""
         path = Path(path).resolve()
         stat = path.stat()
         old = cache.get(path)
@@ -129,6 +127,10 @@ def build(raw_dir, out, config, core_dir, inputs):
     records = {}
 
     def run_stage(name, function, dependencies, parameters=None):
+        """运行名为 name 的阶段，将新建的阶段目录传给处理函数 function。
+
+        dependencies 是输入文件的指纹记录，parameters 是可选的运行参数。保存阶段摘要与运行记录，返回 function 的处理结果。
+        """
         folder = folders[name]
         folder.mkdir()
         started = now()
@@ -152,6 +154,7 @@ def build(raw_dir, out, config, core_dir, inputs):
     library_inputs = {"filtered_train": core_inputs["filtered_train.csv"], "attributes": bound(attr_path)}
 
     def build_library(folder):
+        """在输出目录 folder 中用已筛选的训练记录和视频属性构建视频库，写入冻结清单，返回建库统计。"""
         result = video_library.build(core_inputs["filtered_train.csv"]["path"], attr_path, folder, expected_training)
         manifest = {"frozen": True, "library_id": out.name + "-library", "M": result["M"],
                     "data_outputs": [bound(folder / name) for name in video_library.DATA_FILES],
@@ -197,6 +200,7 @@ def build(raw_dir, out, config, core_dir, inputs):
                    "candidate_run": bound(folders["candidates"] / "run.json")}
 
     def complete_day5(folder):
+        """在 folder 中生成第 5 天结果，核对上游分母和各分区候选合法位置数后返回阶段统计。"""
         result = day5_completion.generate(day5_config, day5_inputs, folder)
         day5_completion.check_upstream_denominators(day5_inputs, result, folder)
         require(all(result["by_partition"][p]["candidate_legal_positions"] == candidate_result["partitions"][p]["candidate_legal"]

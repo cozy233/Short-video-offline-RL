@@ -1,4 +1,4 @@
-"""One experimental candidate rule shared by training, validation and test."""
+"""第二阶段数据处理模块的合法候选判定环节。训练、验证和测试共用冻结视频库与上传日期规则，按北京时间的推荐日生成候选池并核对目标。"""
 from __future__ import annotations
 from bisect import bisect_left
 from copy import deepcopy
@@ -25,12 +25,14 @@ MISSING = {"", "na", "n/a", "null", "none", "<na>"}
 
 @dataclass(frozen=True)
 class RecommendationDay:
+    """推荐日解析结果。value 为北京时间日期的 ISO 字符串，无法确定时为 None。status 记录已知、缺失、无效、非有限或越界状态。"""
     value: str | None
     status: str
 
 
 @dataclass(frozen=True)
 class CandidateSnapshot:
+    """某个推荐日的候选快照。recommendation_date 和 status 记录日期与解析状态。video_ids、action_indices 和 query_indices 按动作索引顺序一一对应。日期未知时三组序列均为 None。"""
     recommendation_date: str | None
     status: str
     video_ids: tuple[str, ...] | None
@@ -39,17 +41,23 @@ class CandidateSnapshot:
 
     @property
     def count(self):
+        """返回此快照的候选动作数。已知空池返回 0，候选池未知时返回 None。"""
         return None if self.action_indices is None else len(self.action_indices)
 
 
 @dataclass(frozen=True)
 class UploadInfo:
+    """视频上传时间的诊断结果。raw_value 保留上传日期原值，ordinal 为可用日期的序号或 None，reasons 为该日期不可用的原因元组。"""
     raw_value: object
     ordinal: int | None
     reasons: tuple[str, ...]
 
 
 def recommendation_day(timestamp):
+    """将以秒为单位的 Unix 时间戳 timestamp 转为北京时间的日历日期。
+
+    返回 RecommendationDay，其中日期可确定时为 ISO 字符串，否则日期为 None 并附解析状态。
+    """
     if timestamp is None or isinstance(timestamp, str) and timestamp.strip().lower() in MISSING:
         return RecommendationDay(None, "missing")
     if type(timestamp) not in (str, int, Decimal):
@@ -68,6 +76,7 @@ def recommendation_day(timestamp):
 
 
 def _parsed_upload(value):
+    """将上传日期原值 value 按 YYYY-MM-DD 解析，返回日期序号与状态。缺失或非法时序号为 None。"""
     if value is None or isinstance(value, str) and value.strip().lower() in MISSING:
         return None, "missing"
     if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
@@ -79,6 +88,7 @@ def _parsed_upload(value):
 
 
 def _upload_info(row):
+    """根据视频属性行 row 中的上传日期、可用标志及诊断记录，返回 UploadInfo，包含原值、可用日期序号和缺失、非法或冲突等原因。"""
     raw = row.get("upload_dt")
     ordinal, state = _parsed_upload(raw)
     try:
@@ -103,6 +113,10 @@ def _upload_info(row):
 
 
 def _diagnostics(source, day):
+    """解析来源记录 source 的 date 与 time，并与推荐日 day（RecommendationDay）核对。
+
+    返回两种来源日期、各自的一致性标志及核对范围的字典。任一侧日期未知时相应一致性标志为 None。
+    """
     # Diagnostic calendar dates never drive eligibility or replace timestamp.
     result = {}
     raw_date = source.get("date")
@@ -131,8 +145,12 @@ def _diagnostics(source, day):
 
 
 class CandidatePool:
-    """Pure eligibility over one fixed library; no seen-item exclusion or fitting."""
+    """在一个固定视频库内，按推荐日筛选上传日期更早的可用视频。生成的候选集保留已看过的合法视频，所有分区共用同一判定规则。"""
     def __init__(self, rows, attributes=None, library_id="synthetic"):
+        """用冻结库记录 rows 建立视频、动作索引、查询索引及上传日期索引。
+
+        attributes 可按视频 ID 补充上传属性和诊断信息，候选成员由 rows 确定。library_id 标识该视频库。初始化实例及日期缓存，无返回值。
+        """
         rows = [dict(row) for row in rows]
         require(bool(rows), "候选计算需要非空冻结库")
         records, actions = {}, {}
@@ -165,6 +183,10 @@ class CandidatePool:
 
     @classmethod
     def from_frozen(cls, folder=DEFAULT_LIBRARY, registration=DEFAULT_REGISTRATION):
+        """从 folder 所指的冻结库目录读取视频和编码，以 registration 指定的登记文件核对身份与指纹。
+
+        核验上游来源和视频上传属性后，返回带有来源记录的候选池实例。
+        """
         folder, registration = Path(folder), Path(registration)
         registered = load_json(registration)
         require(registered["status"] == "FROZEN_AND_VERIFIED", "正式冻结登记未验收")
@@ -203,6 +225,10 @@ class CandidatePool:
         return result
 
     def at(self, timestamp):
+        """按 Unix 秒时间戳 timestamp 的北京时间日期返回候选快照。
+
+        已知日期的快照按日缓存，只含上传日期早于该日的库内视频。日期未知时快照保留状态，候选序列为 None。
+        """
         day = recommendation_day(timestamp)
         if day.status != "known":
             return CandidateSnapshot(None, day.status, None, None, None)
@@ -216,6 +242,11 @@ class CandidatePool:
         return self._cache[day.value]
 
     def assess_target(self, timestamp, target_video_id, *, partition, source_record=None):
+        """核对目标视频在指定分区和推荐时点的候选资格。
+
+        timestamp 为推荐时点的 Unix 秒时间戳，target_video_id 为目标视频原始 ID，partition 为训练、验证或测试分区。
+        source_record 是可选的来源记录，其中 date 和 time 用于日期诊断。返回字典，包含规范 ID、索引、库内及合法状态、候选数、原因和来源诊断。
+        """
         require(partition in {"train", "validation", "test"}, "未知训练/评价分区")
         source = deepcopy(dict(source_record or {}))
         day = recommendation_day(timestamp)

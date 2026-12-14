@@ -1,4 +1,4 @@
-"""Metrics, denominators and output tables for the four v2 data scopes."""
+"""第二阶段数据处理模块的统计计算与导出。按四个数据范围累计身份、交互和序列长度，为各项指标及前后变化保留各自的分母。"""
 
 import csv
 import hashlib
@@ -18,17 +18,20 @@ INDIVIDUAL_EVENT_TYPES = ("exposure", "click", "like", "independently_recorded_c
 
 
 class HashingReader(io.RawIOBase):
-    """Hash an input as it is read for statistics."""
+    """包装二进制输入流，在读取时累计 SHA-256 和字节数，供统计阶段核对原文件。"""
 
     def __init__(self, raw):
+        """绑定可读二进制流 raw，初始化空摘要和已读字节计数，无返回值。"""
         self.raw = raw
         self.digest = hashlib.sha256()
         self.byte_count = 0
 
     def readable(self):
+        """返回 True，表示这个包装流支持读取。"""
         return True
 
     def readinto(self, target):
+        """将原始字节读入可写缓冲区 target，按实际读入的部分更新指纹和累计字节数，返回底层流本次读入的字节数。"""
         size = self.raw.readinto(target)
         if size:
             self.digest.update(memoryview(target)[:size])
@@ -37,6 +40,7 @@ class HashingReader(io.RawIOBase):
 
 
 def open_hashed_csv(stack, path):
+    """打开输入 CSV 路径 path，用上下文栈 stack 管理文件生命周期，返回 CSV 行读取器和可查询摘要、字节数的二进制读取器。"""
     raw = stack.enter_context(path.open("rb"))
     hashed = HashingReader(raw)
     text = stack.enter_context(io.TextIOWrapper(
@@ -46,6 +50,7 @@ def open_hashed_csv(stack, path):
 
 
 def exact_timestamp(raw):
+    """将时间戳字段 raw 解析为有限 Decimal 并返回，无法解析或值不有限时抛出 ValueError。"""
     try:
         value = Decimal(raw)
     except (InvalidOperation, ValueError) as exc:
@@ -55,6 +60,7 @@ def exact_timestamp(raw):
 
 
 def identity(raw):
+    """校验原始 ID 文本 raw，返回规范 ID、有效性状态和是否超出有符号 64 位整数上限。缺失或非法 ID 的第一项为 None。"""
     if raw.strip().lower() in MISSING_IDS:
         return None, "missing", False
     if re.fullmatch(r"[0-9]+", raw) is None:
@@ -65,6 +71,7 @@ def identity(raw):
 
 
 def ratio(numerator, denominator, scale=1):
+    """用分子 numerator 除以分母 denominator，再乘倍率 scale。返回原分子、原分母、十进制结果文本和可计算状态，零分母的结果为 None。"""
     value = None
     status = "not_computable_zero_denominator"
     if denominator:
@@ -76,6 +83,11 @@ def ratio(numerator, denominator, scale=1):
 
 
 def scope_sparsity(users, videos, distinct_pairs):
+    """计算同一范围内未观察到的用户视频组合占比。
+
+    users、videos 分别为两种 ID 均有效的记录中的不同用户数和视频数，distinct_pairs 为观察到的不同组合数。
+    返回组合总数、空缺数、比例、百分数及可计算状态。
+    """
     denominator = users * videos
     require(distinct_pairs <= denominator, "Pair count exceeds same-scope grid")
     unoccupied = denominator - distinct_pairs
@@ -88,6 +100,10 @@ def scope_sparsity(users, videos, distinct_pairs):
 
 
 def sequence_lengths(user_lengths, valid_records):
+    """根据用户到交互条数的映射 user_lengths 汇总序列长度，用有效用户记录总数 valid_records 核对条数。
+
+    返回参与用户数、记录数、最小值、最大值、中位数、均值，以及分箱和逐长度的人数占比。
+    """
     lengths = sorted(user_lengths.values())
     users = len(lengths)
     exact = Counter(lengths)
@@ -122,7 +138,9 @@ def sequence_lengths(user_lengths, valid_records):
 
 
 class ScopeAccumulator:
+    """在单个统计范围内逐行累计 ID 质量、用户序列长度、独立视频和去重用户视频对，供最终指标使用。"""
     def __init__(self, scope):
+        """以 scope 为统计范围名称，初始化计数、用户和视频集合以及用户视频对标记，无返回值。"""
         self.scope = scope
         self.counts = Counter()
         self.user_lengths = Counter()
@@ -133,6 +151,11 @@ class ScopeAccumulator:
         self.pairs = 0
 
     def add_identities(self, user_identity, video_identity):
+        """将一条交互计入当前范围，无返回值。
+
+        user_identity 和 video_identity 分别是用户与视频的 identity 结果，含规范 ID、状态和超出 int64 上限标记。
+        按各字段有效性更新对应计数，两种 ID 都有效时才累计去重组合。
+        """
         user, user_status, user_exceeds_int64 = user_identity
         video, video_status, video_exceeds_int64 = video_identity
         self.counts["records"] += 1
@@ -162,6 +185,7 @@ class ScopeAccumulator:
             self.pairs += 1
 
     def finalize(self):
+        """返回当前统计范围的计数结果，含各身份有效范围、稀疏度、序列长度分布，以及可观测交互类型与缺失标记。"""
         users = len(self.user_lengths)
         videos = len(self.videos)
         rui_users = len(self.rui_users)
@@ -200,6 +224,10 @@ class ScopeAccumulator:
 
 
 def count_change(comparison, metric, before, after):
+    """按比较名称 comparison 和指标名 metric 汇总基线 before 到当前值 after 的变化。
+
+    返回前后值、差值、以 before 为分母的保留比例和百分数及可计算状态。
+    """
     if before is None or after is None:
         change = retention = percent = None
         status = "unavailable_source_value"
@@ -219,6 +247,10 @@ def count_change(comparison, metric, before, after):
 
 
 def percentage_change(comparison, metric, before_n, before_d, after_n, after_d):
+    """返回比较名称 comparison 下指标 metric 的前后百分数及百分点差。
+
+    before_n、before_d 是变化前的分子和分母，after_n、after_d 是变化后的分子和分母。结果保留两组原始计数和可计算状态。
+    """
     before = ratio(before_n, before_d, 100)["value"]
     after = ratio(after_n, after_d, 100)["value"]
     change = None
@@ -235,6 +267,7 @@ def percentage_change(comparison, metric, before_n, before_d, after_n, after_d):
 
 
 def compare_scopes(results):
+    """从四个范围的指标字典 results 中比较全量质量处理前后、训练低频过滤前后两组结果，返回计数变化、分布变化和比较范围。"""
     count_changes = []
     distribution_changes = []
     pairs = [["raw_full", "quality_full"], ["quality_train", "filtered_train"]]
@@ -309,6 +342,7 @@ COVERAGE_COLUMNS = ("scope", "source", "valid_source_videos", "scope_RI_videos",
 
 
 def write_table(path, columns, rows):
+    """将表头 columns 和依序排列的记录 rows 写入 CSV 路径 path，返回绝对路径、SHA-256、字节数及不含表头的行数。"""
     count = 0
     with ExitStack() as stack:
         writer = write_csv(stack, path, columns)
@@ -321,6 +355,7 @@ def write_table(path, columns, rows):
 
 
 def summary_rows(results):
+    """读取按范围组织的指标字典 results，每个范围产出一个元组，列顺序对应汇总表 SUMMARY_COLUMNS。"""
     for name, result in results.items():
         population = result["population_scopes"]
         sparsity = result["sparsity"]
@@ -332,6 +367,7 @@ def summary_rows(results):
 
 
 def observable_rows(results):
+    """读取各范围的指标字典 results，逐次产出可观测观看记录的占比行，以及缺少个人事件标签的各类型状态行。"""
     for name, result in results.items():
         records = result["records"]
         share = result["observable_interactions"]["within_observed_main_record_percent"]
@@ -343,6 +379,10 @@ def observable_rows(results):
 
 
 def coverage_rows(accumulators, results, category_ids):
+    """逐个统计范围产出类别源覆盖行，同时将覆盖明细写入 results 对应范围。
+
+    accumulators 提供各范围的有效视频集合，category_ids 是类别源中的规范视频 ID 集合，覆盖比例以本范围有效视频数为分母。
+    """
     for name, accumulator in accumulators.items():
         videos = accumulator.videos
         covered = len(videos & category_ids)
@@ -357,6 +397,11 @@ def coverage_rows(accumulators, results, category_ids):
 
 
 def write_outputs(folder, accumulators, results, changes, category_ids):
+    """将指标和比较结果导出为多张 CSV，返回按表名索引的路径、指纹、大小和记录数。
+
+    folder 是输出目录，accumulators 保存各范围的逐用户计数和视频集合，results 是各范围指标，changes 是前后比较结果。
+    category_ids 是类别源视频集合，用于计算覆盖率并更新 results。
+    """
     output = {"summary": write_table(folder / "metrics_summary.csv", SUMMARY_COLUMNS, summary_rows(results))}
     for name, columns in (("count_changes", COUNT_CHANGE_COLUMNS),
                           ("distribution_changes", DISTRIBUTION_CHANGE_COLUMNS)):
@@ -385,6 +430,7 @@ def write_outputs(folder, accumulators, results, changes, category_ids):
 
 
 def read_categories(path):
+    """读取类别 CSV 路径 path，核对 video_id 合法且规范化后唯一，返回规范视频 ID 集合和文件路径、指纹、大小、记录数。"""
     found = set()
     with ExitStack() as stack:
         reader, hashed = open_hashed_csv(stack, path)

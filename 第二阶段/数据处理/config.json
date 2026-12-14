@@ -9,45 +9,9 @@
     "filtering_mode": "once"
   },
   "inputs": {
-    "raw": {
-      "path": "dataset/dataset/data/big_matrix.csv",
-      "sha256": "4ee1a72ff9ce4e86ef50525da9dfd7aefcefa717b37c9d570010f689c42f4ef9"
-    },
-    "quality_v1": {
-      "path": "第二阶段/预处理数据/质量处理完整记录_2026-12-06/主交互_质量处理完整记录.csv",
-      "sha256": "5376e098a1baf4e802fd9dd725c11f92b7c738e8d63d0e635459855fdf215bbe"
-    },
-    "category": {
-      "path": "dataset/dataset/data/item_categories.csv",
-      "sha256": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
-    },
-    "fixed_users": {
-      "path": "第二阶段/预处理数据/原归属与原目标位置_2026-12-06/固定用户组登记.csv",
-      "sha256": "de5843c7d85f193d57795942f42624ad380d263fa792b4da808e87d409468346"
-    },
-    "targets": {
-      "path": "第二阶段/预处理数据/原归属与原目标位置_2026-12-06/原目标位置登记.csv",
-      "sha256": "8bf2db20a0b3498af2c8cff483d92acea4aec2707bac01b6cbfe11771e9f6d52"
-    },
-    "no_target_users": {
-      "path": "第二阶段/预处理数据/原归属与原目标位置_2026-12-06/无目标用户登记.csv",
-      "sha256": "aef8ca4d7ec69d864628343e00cbdd3a710a5cd9774d5fc619c399190b75aeb0"
-    },
-    "target_reasons": {
-      "path": "第二阶段/预处理数据/原归属与原目标位置_2026-12-06/目标后续不可用原因登记.csv",
-      "sha256": "9a7005ebc56dadb2c7e3d6ab967788c140d3812c402d84dc18a8570df57e1dff"
-    },
-    "registry_audit": {
-      "path": "第二阶段/统计依据/原归属与原目标位置登记_2026-12-06.json",
-      "sha256": "ea369928e69599ce0a31ade8a0078cb0e053ac05ec3d6aba636ef0cb50afd4cc"
-    },
-    "daily_evidence": {
-      "path": "第二阶段/统计依据/四范围六项统计辅助依据核对_2026-12-06.json",
-      "sha256": "958b24a62b4fb87cfb2b1b11bb7d2487e55b8d64b6a4c694820f876cec04d4e0"
-    },
     "rule": {
       "path": "第二阶段/数据处理/已确认处理规则_2026-12-06.json",
-      "sha256": "f33ce4ecafab0881638db8281ef66c428292b955a3c1ba899931b99c75d9397a"
+      "sha256": "1923fba4d8ab2b5307a7487bf1fda721858acbf6c0d6090b3907404566b87300"
     }
   }
 }

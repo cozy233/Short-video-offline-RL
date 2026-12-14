@@ -1,4 +1,4 @@
-"""Assemble Day 5 eligibility and coverage from previously verified artifacts."""
+"""第二阶段数据处理模块的第五天汇总环节。对齐已验收的原目标、历史特征和候选记录，生成位置评分资格、完整会话资格和固定用户覆盖统计。"""
 from __future__ import annotations
 
 import argparse
@@ -35,7 +35,10 @@ TEST_PATTERN = "test_day5*.py"
 
 
 def projected_rows(stack, path, fields):
-    """Parse CSV correctly while retaining only the fields needed by the stage."""
+    """从 path 指定的普通或 gzip 压缩 CSV 中按行读取 fields 所列字段。
+
+    stack 为管理输入流的 ExitStack。核对表头和每行列数后，每次产出一个字典，键为所选列名，值为该行对应的字段文本。
+    """
     path = Path(path)
     if path.suffix == ".gz":
         file = stack.enter_context(gzip.open(path, "rt", encoding="utf-8-sig", newline=""))
@@ -51,9 +54,10 @@ def projected_rows(stack, path, fields):
 
 
 class UserStream:
-    """Bound memory by a user while enforcing coverage and order at the join."""
+    """按规范用户 ID 连续分组读取一份输入表，按原始行号与其他表对齐。每次取出一个用户的记录并更新已读行数。"""
 
     def __init__(self, rows, label):
+        """用行字典迭代流 rows 建立用户分组并预读首组。label 标识该输入流，供行号核对失败时定位。无返回值。"""
         self.groups = groupby(rows, key=lambda row: row["user_id_normalized"])
         self.label = label
         self.current = next(self.groups, None)
@@ -61,6 +65,10 @@ class UserStream:
         self.rows = 0
 
     def take(self, user):
+        """读取当前分组中规范用户 ID 为 user 的数据，并推进到下一组。
+
+        返回以原始行号为键的记录字典，读取时验证来源和行号严格递增。当前组不匹配或流已结束时返回空字典并保留读取位置。
+        """
         if self.current is None or self.current[0] != user:
             return {}
         block = {}
@@ -76,6 +84,10 @@ class UserStream:
 
 
 def csv_output(stack, path, columns):
+    """在输出路径 path 新建 CSV 并按 columns 顺序写表头，返回 CSV 写入器。
+
+    path 的 .gz 后缀表示使用 gzip 压缩。stack 为集中关闭各层输出流的 ExitStack。
+    """
     if path.suffix == ".gz":
         raw = stack.enter_context(path.open("xb", buffering=1024 * 1024))
         zipped = stack.enter_context(gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=1, mtime=0))
@@ -88,12 +100,14 @@ def csv_output(stack, path, columns):
 
 
 def declared_output(manifest, name):
+    """在运行清单 manifest 的输出列表中按文件名 name 查找，返回唯一匹配的登记记录。"""
     matches = [entry for entry in manifest["outputs"] if Path(entry["path"]).name == name]
     require(len(matches) == 1, f"既有运行未唯一登记文件: {name}")
     return matches[0]
 
 
 def verify_input(path, declared=None):
+    """计算输入路径 path 的文件指纹并返回。提供登记记录 declared 时同时核对 SHA-256 和字节数。"""
     actual = fingerprint(path)
     if declared is not None:
         require((actual["sha256"], actual["size_bytes"]) == (declared["sha256"], declared["size_bytes"]),
@@ -102,6 +116,7 @@ def verify_input(path, declared=None):
 
 
 def locked_inputs(parameters):
+    """根据 parameters 指定的上游运行、时间切点和稀疏阈值核对清单、文件指纹及用户特征验收记录，返回按输入名称索引的指纹字典。"""
     base = DATA / parameters["standalone"]
     features = DATA / parameters["features"]
     candidates = DATA / parameters["candidates"]
@@ -150,7 +165,11 @@ def locked_inputs(parameters):
 
 
 def reconcile(trace, targets, features, candidates, events, fates):
-    """Cross-check original keys, identities, lineage and frozen h at the join."""
+    """核对同一用户各表的原始位置、分区、身份、去向及历史计数。
+
+    trace 为原始位置轨迹行。targets、features、candidates 分别按原位置保存目标历史登记、用户特征与候选记录，
+    events 和 fates 分别按保留代表位置保存历史事件及训练过滤去向。返回有序的原目标位置列表和按位置索引的全部轨迹行。
+    """
     positions = {int(row["data_row_1based"]): row for row in trace}
     original = [position for position, row in positions.items() if row["target_partition"]]
     retained = [position for position, row in positions.items() if row["retained"] == "1"]
@@ -177,6 +196,11 @@ def reconcile(trace, targets, features, candidates, events, fates):
 
 
 def generate(parameters, inputs, directory):
+    """读取并对齐上游数据，写出逐位置评分资格、会话、合格训练位置和逐用户计数。
+
+    parameters 提供时间切点、稀疏阈值和预期分母，inputs 是已核验的具名输入文件记录，directory 为输出目录。
+    返回按分区汇总的覆盖率、会话资格、原因计数及读取规模。
+    """
     start, end = Decimal(parameters["T1"]), Decimal(parameters["T2"])
     coverage = Coverage()
     position_reasons = {part: Counter() for part in PARTITIONS}
@@ -269,6 +293,7 @@ def generate(parameters, inputs, directory):
 
 
 def check_upstream_denominators(inputs, result, output):
+    """从 inputs 的上游登记读取候选合法位置数与无目标用户，分别与 result 内各分区计数及 output 目录的用户明细核对。通过时无返回值。"""
     candidate_counts = load_json(inputs["candidate_run"]["path"])["result"]["partitions"]
     for part, details in result["by_partition"].items():
         require(details["candidate_legal_positions"] == candidate_counts[part]["candidate_legal"],
@@ -282,6 +307,7 @@ def check_upstream_denominators(inputs, result, output):
 
 
 def main():
+    """读取命令行运行编号及第五天配置，保存输入依据、运行边界测试，再生成和核对全量结果并登记输出指纹。无返回值。"""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-id", required=True)
     args = ap.parse_args()

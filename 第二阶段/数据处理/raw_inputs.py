@@ -1,8 +1,4 @@
-"""Build the fixed registries and full quality input directly from raw CSVs.
-
-Only the computational helpers are reused from the local archive. No historical
-run, acceptance record, absolute path, Git checkout or cached table is read.
-"""
+"""第二阶段数据处理模块的原始输入准备环节。从原始 CSV 生成身份与时间字段、固定分组、原目标登记和完整质量标记，供核心清洗读取。"""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -14,19 +10,17 @@ from raw_processors import assign, identity, quality, registry
 
 
 def _save(path: Path, value: dict) -> None:
+    """在新文件 path 中将字典 value 写为 UTF-8 JSON，成功时返回 None。"""
     with path.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.write("\n")
 
 
 def prepare(raw_dir, output, settings):
-    """Generate N1, N2, N3 and Q1 in a new directory and return core inputs.
+    """从 raw_dir 中的主交互、类别和视频日表准备核心处理输入。
 
-    ``raw_dir`` contains big_matrix.csv, item_categories.csv and
-    item_daily_features.csv. ``settings`` provides exact-text T1/T2 and may
-    override progress_every_records. The output directory must be new or empty.
-    No existing baseline is overwritten. ID 0 and all original positions remain
-    valid; the downstream v2 clean stage applies its existing merge/exclusions.
+    output 为新建或空的输出目录。settings 提供十进制文本切点 T1、T2 和可选的进度报告间隔。
+    写入各阶段结果、登记与核查文件，返回按输入名称索引的文件路径字典。
     """
     raw_dir, output = Path(raw_dir).resolve(), Path(output).resolve()
     raw = raw_dir / "big_matrix.csv"
@@ -51,6 +45,7 @@ def prepare(raw_dir, output, settings):
     results = {}
 
     def record(name, started, result):
+        """将名为 name 的阶段结果 result 加入本轮汇总，以 started 为北京时间开始时刻写入阶段记录并打印通过状态，返回 None。"""
         results[name] = result
         _save(output / (name + ".stage.json"), {
             "stage": name, "status": "PASS", "started_at_beijing": started,

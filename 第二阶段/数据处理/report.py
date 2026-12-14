@@ -1,4 +1,4 @@
-"""Render a compact summary from independently verified stage records."""
+"""第二阶段数据处理的统计报告环节，依据独立核对通过的阶段记录生成统计摘要和历史长度阈值记录。"""
 import argparse
 from decimal import Decimal
 from pathlib import Path
@@ -7,6 +7,7 @@ from common import fingerprint, load_json, now, require, write_json
 
 
 def load_verified(folder):
+    """读取运行目录 folder 中的核对记录并校验前序阶段记录的摘要，返回核对记录和按阶段名索引的结果字典。"""
     check = load_json(folder / "check.stage.json")
     require(check["status"] == check["result"]["status"] == "PASS", "独立核对尚未通过")
     results = {}
@@ -18,6 +19,7 @@ def load_verified(folder):
 
 
 def main():
+    """从命令行读取运行目录、正历史长度百分位、选择理由及输出路径，写出 Markdown 报告和阈值 JSON，返回 None。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--percentile", type=int, choices=(1, 5, 10, 25, 50), required=True)

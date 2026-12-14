@@ -1,4 +1,4 @@
-"""Count retained history strictly before the target time."""
+"""第二阶段数据处理的历史长度登记环节，在质量清洗后、低频筛选前为原目标位置计算历史长度 h。"""
 from collections import Counter
 from contextlib import ExitStack
 from decimal import Decimal
@@ -9,6 +9,11 @@ from schema import HISTORY_MEMBERS, PARTITIONS, TARGET_HISTORY, TRACE
 
 
 def counts_before(block):
+    """按时间处理同一用户的追溯记录 block，计算各原位置严格早于其时间戳的保留记录数。
+
+    返回原位置到历史长度 h 的映射，以及各保留记录的（用户、时间戳、原位置、h）元组列表。
+    同一时间戳内的记录共享同一历史长度。
+    """
     ordered = sorted(((Decimal(row[4]), row) for row in block), key=lambda item: item[0])
     counts = {}
     members = []
@@ -25,6 +30,10 @@ def counts_before(block):
 
 
 def run(config, folder):
+    """逐位置核对 config 指定的原目标登记表和 folder 中的追溯表。
+
+    在 folder 写出目标历史长度、保留的历史成员和训练 h 分布，返回各分区的目标计数与历史长度统计口径。
+    """
     partitions, retained_targets, zero, train_h = (Counter() for _ in range(4))
     total = retained_total = 0
     with ExitStack() as stack:

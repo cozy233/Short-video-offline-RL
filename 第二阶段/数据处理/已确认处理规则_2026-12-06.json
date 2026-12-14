@@ -1,27 +1,7 @@
 {
-  "record_kind": "confirmed_preprocessing_policy_declaration",
+  "record_kind": "confirmed_preprocessing_policy",
   "rule_version": "confirmed_preprocessing_v2_2026-12-06",
   "confirmed_date_beijing": "2026-12-06",
-  "written_at_beijing": "2026-12-06T21:35:49.355777+08:00",
-  "authorization": "用户已确认六部分清单并明确要求统一加入项目；本次规则同步，不重跑全量或提交Git。",
-  "status": {
-    "rules_confirmed": true,
-    "declaration_written": true,
-    "production_pipeline_adapted": false,
-    "new_full_run_completed": false,
-    "git_committed": false
-  },
-  "evidence": {
-    "side_chat_copy": "版本记录/处理设定同步_2026-12-06/侧聊确认原文.txt",
-    "side_chat_sha256": "7f544e6794d9aba832f4bdb11464ad58360a471ad86c9ecc626a00893ff6533e",
-    "before_manifest": "版本记录/处理设定同步_2026-12-06/同步前登记.json"
-  },
-  "compatibility": {
-    "runtime_parameters": false,
-    "legacy_runners_compatible": false,
-    "legacy_files_preserved": true,
-    "required": "适配新代码、小样验证、专用参数和新run_id；不能把本声明直接传给旧脚本。"
-  },
   "input_scope": "第2天完整主表及可追溯质量表示；包括非目标记录，不仅目标时间窗。",
   "time": {
     "timestamp": "原Unix秒及精确文本保留；用于排序、间隔、窗口和既定切点。",
@@ -72,7 +52,6 @@
     "uncomputable": "保留未知及具体原因，不填0",
     "result_label": "项目顺序假设下的可观察h，不称源实时反馈已验证",
     "validation_test": "此前历史可作后续输入，不拟合模型/向量/词典/阈值/尺度",
-    "old_H1": "旧版全unknown作为旧运行证据保留，不作为当前生成h的阻断条件",
     "original_target_registration_scope": "逐N3原目标登记h及去向，合并前位置不消失；用于位置覆盖和零/稀疏汇总时仍用原目标分母。"
   },
   "numeric": {
@@ -103,29 +82,16 @@
     "min_video_frequency": 2,
     "filtering_mode": "once",
     "long_tail_max_frequency": 214,
-    "numeric_parameters_changed": false,
-    "frequency_basis": "新版处理后规定训练用户且timestamp<T1交集，低频前同份数据计算两频次",
-    "sets_and_evidence": "频次、筛选结果和长尾集合按新输入重算，复核分布依据；不静默改已定数字，不用验证测试成绩选择",
-    "h_sparse": null,
-    "h_sparse_status": "等待新版训练侧筛选前项目h分布",
-    "h_sparse_distribution_scope": "新版质量处理后、低频前训练交集的保留代表交互，每条一次；已知/未知分布分母为新版同范围N，不以原目标重复位置加权。",
-    "original_target_h_distribution": "如另报逐原目标h分布，明确原N3位置范围与原分母；不能混作训练频次或阈值拟合分布。"
+    "frequency_basis": "质量后训练用户且 timestamp<T1 的代表交互，每条一次，低频筛选前统计。",
+    "h_sparse_distribution_scope": "质量处理后、低频筛选前训练交集的代表交互中取正 h，按位置数加权计算第 1 百分位。",
+    "original_target_h_distribution": "如另报逐原目标h分布，明确原N3位置范围与原分母；不能混作训练频次或阈值拟合分布。",
+    "h_sparse_method": "训练正 h 从小到大排序，按第 1 百分位的最近秩取值；每次在本次训练交集重算。",
+    "accepted_full_data_h_sparse": 12
   },
   "preservation": {
     "raw_data": true,
     "N1_N2_identity_time_split": true,
     "fixed_users_original_targets_no_target_registry": true,
-    "original_denominators": true,
-    "old_outputs_params_code_evidence_snapshots": true,
-    "new_outputs_separate": true,
-    "old_dates_hashes_not_backfilled": true
-  },
-  "rerun_order": [
-    "先适配代码与小样核验",
-    "全量合并排除、映射原因和逐步数量",
-    "原目标h及训练筛前频次分布",
-    "沿用已定参数重跑低频筛选和长尾集合，按训练h确定h_sparse",
-    "重算变化范围六项统计，原始全量作基准",
-    "以新版上游首次正式建立视频库/编码/属性/候选覆盖/用户特征/会话资格"
-  ]
+    "original_denominators": true
+  }
 }

@@ -1,0 +1,4 @@
+{"source_id":"F1","data_row_1based":7,"history_query_indices":[0,0,0,0,2534,6547,3587,1373,5609,5604],"history_mask":[0,0,0,0,1,1,1,1,1,1],"target_query_index":4626,"contrast_query_index":1306}
+{"source_id":"F1","data_row_1based":11,"history_query_indices":[2534,6547,3587,1373,5609,5604,4626,4648,172,159],"history_mask":[1,1,1,1,1,1,1,1,1,1],"target_query_index":1397,"contrast_query_index":5473}
+{"source_id":"F1","data_row_1based":1426,"history_query_indices":[858,1142,3379,700,4397,2950,3163,488,6852,5413],"history_mask":[1,1,1,1,1,1,1,1,1,1],"target_query_index":5413,"contrast_query_index":1633}
+{"source_id":"F1","data_row_1based":8642,"history_query_indices":[1577,5729,1579,4763,3755,5758,342,7262,2694,2694],"history_mask":[1,1,1,1,1,1,1,1,1,1],"target_query_index":366,"contrast_query_index":4684}

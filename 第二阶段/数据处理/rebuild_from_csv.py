@@ -1,4 +1,4 @@
-"""Rebuild the week-two dataset from the four source CSVs in an empty directory."""
+"""第二阶段数据处理模块的全流程重建入口。从四份原始 CSV 运行原始统计、核心清洗和下游特征处理，并记录输入指纹和完成状态。"""
 from pathlib import Path
 import sys
 
@@ -13,6 +13,11 @@ RAW_FILES = {"raw": "big_matrix.csv", "category": "item_categories.csv",
 
 
 def rebuild(raw_dir, output_dir, config_path, run_core):
+    """从 raw_dir 的四份源 CSV 在独立的空目录 output_dir 重建数据集。
+
+    config_path 为包含时间切点、训练设置和规则指纹的配置文件路径。run_core 是接收新生成的核心配置路径与核心输出目录的处理函数。
+    写入本轮起始记录和完成记录，阶段失败时记录错误并重新抛出，成功时返回 None。
+    """
     raw_dir, out = raw_dir.resolve(), output_dir.resolve()
     require(not out.is_relative_to(raw_dir) and not raw_dir.is_relative_to(out),
             "原始数据目录和输出目录必须彼此独立")

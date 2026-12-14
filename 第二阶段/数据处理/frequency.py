@@ -1,4 +1,4 @@
-"""Train-only counting, one-pass filtering and long-tail grouping."""
+"""第二阶段数据处理的训练频次筛选环节，统计用户和视频频次，执行一次联合筛选并登记长尾视频。"""
 from bisect import bisect_left
 from collections import Counter
 from contextlib import ExitStack
@@ -10,6 +10,11 @@ from schema import FATE
 
 
 def training_rows(reader, idx, cutoff):
+    """从 CSV 数据行迭代器 reader 中逐行产出属于训练交集的原行。
+
+    idx 将列名映射到下标，cutoff 是不含端点的训练时间上界。
+    每行均核对固定训练用户与时间条件的交集是否和已登记的训练归属一致。
+    """
     for row in reader:
         train = row[idx["fixed_user_group"]] == "train" and Decimal(row[idx["timestamp_exact"]]) < cutoff
         require(train == (row[idx["target_partition"]] == "train"),
@@ -19,6 +24,10 @@ def training_rows(reader, idx, cutoff):
 
 
 def history_quantiles(stack, folder, total):
+    """用上下文栈 stack 读取 folder 中的训练历史长度分布，以筛选前训练位置数 total 核对分母。
+
+    返回历史长度 h 为零和为正的位置数，以及正 h 各指定百分位的长度和截至该长度的累计位置数。
+    """
     data = read_csv(stack, folder / "training_h_distribution.csv")
     require(next(data) == ["h", "positions"], "训练 h 分布表字段异常")
     counts = [(int(h), int(n)) for h, n in data]
@@ -36,6 +45,10 @@ def history_quantiles(stack, folder, total):
 
 
 def run(config, folder):
+    """使用 config 中的 T1 和训练频次阈值，在 folder 内读取质量表及历史长度分布。
+
+    写出训练频次表、长尾表、筛选结果和逐行去向，返回筛选前后计数、排除原因、长尾统计和历史长度分位数。
+    """
     cutoff = Decimal(config["T1"])
     params = config["training"]
     require(params["filtering_mode"] == "once", "此处理版本使用一次联合频次筛选")

@@ -1,0 +1,96 @@
+{
+  "started_at_beijing": "2026-12-09T14:04:47.128333+08:00",
+  "finished_at_beijing": "2026-12-09T14:04:47.134856+08:00",
+  "repository_head": "8e70a54097f5bf014ad450d60d12fa08063027b8",
+  "design": {
+    "path": "第一阶段/项目详细技术方案_2026-11-30.md",
+    "last_commit": "8e70a54097f5bf014ad450d60d12fa08063027b8"
+  },
+  "worktree_code_sha256": {
+    "第二阶段/sasrec/model.py": "3f2e2724704b71b9709cc6db2045122bf9a9cef33643770ef7355ae92dbf6772",
+    "第二阶段/sasrec/forward_check.py": "2c01f9825535077d539bcc4f32f42c793bd3bee77763d27aab79ffbefa160779",
+    "第二阶段/sasrec/generate_samples.py": "d980f1db2fade88eff15b0dea86832beb1928bcb68c7052a7343c9d10dfb080d",
+    "第二阶段/数据处理/common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95"
+  },
+  "inputs": {
+    "samples": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/sasrec/verification/2026-12-09/real_samples/samples.jsonl",
+      "sha256": "22dc5d994592b5613ac66519eed7f1439d90da959e4ab6cde44e70732917389c",
+      "size_bytes": 812,
+      "mtime_ns": 1796789076605553500
+    },
+    "special_tokens": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/library/special_tokens.json",
+      "sha256": "93c6ab7c9e7457fd513623ee59058cdb26603f70e9e0fa062d8c3354b65c14ec",
+      "size_bytes": 870,
+      "mtime_ns": 1796624715930684000
+    }
+  },
+  "runtime": {
+    "python": "3.11.18",
+    "executable": "C:\\Users\\ROG\\.conda\\envs\\comp9814-a1\\python.exe",
+    "torch": "2.7.1+cpu",
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "cpu_threads": 1
+  },
+  "model_config": {
+    "query_count": 7263,
+    "max_len": 10,
+    "embedding_dim": 32,
+    "num_heads": 2,
+    "num_layers": 1,
+    "ffn_dim": 64,
+    "dropout": 0.0
+  },
+  "initialization_seed": 20261209,
+  "learning_rate": null,
+  "optimizer_steps": 0,
+  "mode": "eval / inference_mode",
+  "sample_limit": 4,
+  "real_positions": [
+    {
+      "source_id": "F1",
+      "data_row_1based": 7,
+      "real_history_length": 6,
+      "target_query_index": 4626,
+      "contrast_query_index": 1306,
+      "target_logit": 1.7155165672302246,
+      "contrast_logit": -3.9169576168060303
+    },
+    {
+      "source_id": "F1",
+      "data_row_1based": 11,
+      "real_history_length": 10,
+      "target_query_index": 1397,
+      "contrast_query_index": 5473,
+      "target_logit": -15.881552696228027,
+      "contrast_logit": -4.022305488586426
+    },
+    {
+      "source_id": "F1",
+      "data_row_1based": 1426,
+      "real_history_length": 10,
+      "target_query_index": 5413,
+      "contrast_query_index": 1633,
+      "target_logit": 29.27309799194336,
+      "contrast_logit": 0.48429256677627563
+    },
+    {
+      "source_id": "F1",
+      "data_row_1based": 8642,
+      "real_history_length": 10,
+      "target_query_index": 366,
+      "contrast_query_index": 4684,
+      "target_logit": -0.0692145824432373,
+      "contrast_logit": 5.514042854309082
+    }
+  ],
+  "constructed_all_pad": {
+    "real_history_length": 0,
+    "target_query_index": 4626,
+    "contrast_query_index": 1306,
+    "target_logit": 0.0,
+    "contrast_logit": 0.0
+  }
+}

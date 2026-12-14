@@ -1,8 +1,4 @@
-"""Generate pre-recommendation histories, statistics and five-day preferences.
-
-Inputs remain immutable. Events are stored once; target rows reference their
-ten padded positions, preserving complete event metadata without duplication.
-"""
+"""第二阶段数据处理模块的用户特征生成环节。按原目标时点计算最近十次历史、反馈统计和五日类别偏好，分别保存历史事件及引用其原始位置的目标特征。"""
 from __future__ import annotations
 
 import argparse
@@ -52,10 +48,12 @@ JSON_FIELDS = {"sequence_positions", "sequence_video_ids", "sequence_query_indic
 
 
 def packed(value):
+    """将可序列化的值 value 转为紧凑的 JSON 字符串，保留中文字符，遇到非有限浮点值时报错。"""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def number(text, positive=False):
+    """将字段 text 解析为非负有限 Decimal。positive 为真时要求严格大于零，解析失败或数值不符合要求时返回 None。"""
     try:
         value = Decimal(str(text))
     except (InvalidOperation, ValueError, TypeError):
@@ -64,7 +62,10 @@ def number(text, positive=False):
 
 
 def build_history_event(row, attributes, library):
-    """Keep source feedback and per-field validity, including out-of-library IDs."""
+    """将质量表中的一条保留交互 row 转为历史事件字典。
+
+    attributes 按规范视频 ID 提供来源属性，library 提供冻结查询索引。结果保留原视频 ID、原始反馈、各字段可用性及用于历史统计的解析值。
+    """
     video = normalize_video_id(row["video_id_normalized"])
     attribute = attributes.get(video, {})
     category_available = str(attribute.get("category_usable", "0")) == "1"
@@ -115,7 +116,9 @@ def build_history_event(row, attributes, library):
 
 
 class FeatureHistory:
+    """为单个用户维护已加入事件总数、最近十次交互和五日窗口中的类别权重，供推荐前的目标位置取用。"""
     def __init__(self, observation_start):
+        """以全局观察期起始时间戳 observation_start 初始化空历史、五日窗口和类别权重，无返回值。"""
         self.observation_start = Decimal(observation_start)
         self.short = deque(maxlen=10)
         self.window = deque()
@@ -124,6 +127,7 @@ class FeatureHistory:
         self.category_weights = [Decimal(0) for _ in range(31)]
 
     def add(self, event):
+        """向当前用户的历史加入事件字典 event，把加入前的历史长度写入 event 的 h，并更新短序列和五日类别权重，无返回值。"""
         event["h"] = self.h
         self.h += 1
         self.short.append(event)
@@ -137,6 +141,10 @@ class FeatureHistory:
                 self.category_weights[c] += share
 
     def snapshot(self, t):
+        """返回目标时间戳 t 之前的用户特征字典，含左侧补齐的十个历史位置、反馈统计、五日类别偏好和可用标记。
+
+        按 t 移出早于五日窗口下界的事件，并检查短序列中的事件均早于当前目标。
+        """
         t = Decimal(t)
         lower = t - 432000
         while self.window and self.window[0]["_t"] < lower:
@@ -200,6 +208,12 @@ class FeatureHistory:
 
 
 def _process(trace_rows, quality_rows, attributes, library, observation_start, strict_unique=False):
+    """按时间分组，先为同一时刻的目标取历史，再纳入该时刻保留的交互。
+
+    trace_rows 是单用户的原始位置追踪行，quality_rows 是对应保留行，attributes 按视频 ID 提供属性，library 提供冻结查询索引。
+    observation_start 是观察期起点，strict_unique 控制是否拒绝同一时刻多条保留交互。
+    返回按原输入顺序排列的目标特征列表，以及按原始数据行号索引的保留事件字典。
+    """
     events = {int(row["data_row_1based"]): build_history_event(row, attributes, library) for row in quality_rows}
     require(len(events) == len(quality_rows), "保留历史原位置重复")
     expected = {int(row["data_row_1based"]) for row in trace_rows if row["retained"] == "1"}
@@ -241,14 +255,20 @@ def _process(trace_rows, quality_rows, attributes, library, observation_start, s
 
 
 def process_user(trace_rows, quality_rows, attributes, library, observation_start):
-    """Small-fixture API. Real input enforces unique retained user/timestamps."""
+    """为小样例中的单个用户计算目标特征，按 trace_rows 中目标的原顺序返回列表。
+
+    trace_rows 是该用户的追踪行，quality_rows 是保留交互，attributes 是按视频 ID 索引的属性，library 为冻结视频库，observation_start 为观察期起始时间戳。
+    """
     with localcontext() as context:
         context.prec = 80
         return _process(trace_rows, quality_rows, attributes, library, observation_start)[0]
 
 
 def restore_sequence(target, events_by_position):
-    """Resolve a normalized sequence; actual ID zero is never interpreted as PAD."""
+    """按目标行 target 中的历史位置，从按原始行号索引的 events_by_position 还原事件列表。
+
+    空位置生成带补齐掩码的记录，实际事件保留原视频 ID、反馈和有效性标记，列表顺序与目标行相同。
+    """
     positions = target.get("sequence_positions")
     if positions is None:
         positions = json.loads(target["sequence_positions_json"])
@@ -270,6 +290,10 @@ def restore_sequence(target, events_by_position):
 
 
 def groups(stack, path, needed=None):
+    """从输入 CSV 路径 path 按相邻的规范用户 ID 分组，用上下文栈 stack 管理打开的文件。
+
+    needed 指定保留的列并须包含用户 ID，省略时保留全部列。返回迭代器，每次给出用户 ID 和该组的行字典列表。
+    """
     stream = stack.enter_context(Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024))
     rows = csv.reader(stream, strict=True)
     header = next(rows)
@@ -284,6 +308,7 @@ def groups(stack, path, needed=None):
 
 def output_writer(stack, path, columns):
     # Exclusive output and deterministic gzip metadata. No previous run is overwritten.
+    """在路径 path 新建 gzip 压缩的 CSV，写入表头 columns，返回可继续写入数据行的 CSV 写入器，由上下文栈 stack 管理各层流。"""
     binary = stack.enter_context(Path(path).open("xb", buffering=1024 * 1024))
     gz = stack.enter_context(gzip.GzipFile(filename="", mode="wb", fileobj=binary, compresslevel=1, mtime=0))
     import io
@@ -294,14 +319,17 @@ def output_writer(stack, path, columns):
 
 
 def event_values(event):
+    """将历史事件字典 event 转成按 EVENT_COLUMNS 排列的字段值列表，把相应数组和原因列表编码为 JSON 文本。"""
     return [packed(event[name[:-5]]) if name.endswith("_json") else event[name] for name in EVENT_COLUMNS]
 
 
 def target_values(target):
+    """将目标特征字典 target 转成按 TARGET_COLUMNS 排列的字段值列表，并将历史位置、偏好等复合字段编码为 JSON 文本。"""
     return [packed(target[name[:-5]]) if name.endswith("_json") else target[name] for name in TARGET_COLUMNS]
 
 
 def trace_bounds(path):
+    """扫描原始位置追踪 CSV 路径 path，核对 F1 来源、连续行号和有限时间戳，返回记录总数以及以文本表示的最早和最晚时间戳。"""
     low = high = None
     count = 0
     with Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024) as stream:
@@ -321,6 +349,7 @@ def trace_bounds(path):
 
 
 def locked_inputs(config):
+    """依据 config 中的上游处理、属性与视频库运行编号，核验阶段记录和输入文件，返回按文件名索引的指纹字典及已加载的冻结视频库。"""
     folder = ROOT / "第二阶段/预处理数据" / config["upstream_run_id"]
     attribute_folder = folder.parent / config["attribute_run_id"]
     library_folder = folder.parent / config["library_id"]
@@ -349,6 +378,7 @@ def locked_inputs(config):
 
 
 def count_target(counts, reasons, target):
+    """将一条目标特征记录 target 的历史数量、可用性和断点标记累加到分区计数器 counts，将该位置去重后的问题和排除原因累加到 reasons，无返回值。"""
     counts["original_positions"] += 1
     counters = {
         "history_zero": target["h"] == 0,
@@ -379,6 +409,11 @@ def count_target(counts, reasons, target):
 
 
 def generate(config, inputs, library, output, bounds):
+    """按用户生成历史事件和目标特征，写入两份压缩 CSV，返回全量计数和各分区的分母、比例及原因统计。
+
+    config 提供计算精度及预期记录数，inputs 提供各输入文件的位置与指纹，library 是冻结视频库。
+    output 是结果目录，bounds 是原始追踪记录的观察范围，用其中的最早时间判断五日窗口是否受到观察起点限制。
+    """
     attribute_path = Path(inputs["video_attributes_all.csv"]["path"])
     with attribute_path.open(encoding="utf-8-sig", newline="") as stream:
         attributes = {r["video_id"]: r for r in csv.DictReader(stream)}
@@ -464,6 +499,7 @@ def generate(config, inputs, library, output, bounds):
 
 
 def main():
+    """从命令行读取运行编号和配置，在新目录保存运行快照，通过小样例测试并核验输入后生成全量特征，写入统计和运行记录，无返回值。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--config", type=Path, default=HERE / "user_features_config.json")

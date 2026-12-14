@@ -1,0 +1,11 @@
+# 验证环境：9517_fuxian，Python 3.11.15。
+# 前期小样调试使用 CPU 版 torch==2.7.1。
+# 正式 GPU 训练、验证与测试使用 torch==2.7.1+cu128（CUDA 12.8），安装命令如下。
+# python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1
+# training_data.py 与 initial_gap_check.py 使用 NumPy。
+numpy==2.4.6
+# train.py 使用 filelock 管理运行锁 run.lock。
+filelock==4.2.4
+
+# 第二阶段/数据处理/ 仅使用 Python 标准库。

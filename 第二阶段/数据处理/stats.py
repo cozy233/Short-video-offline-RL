@@ -1,4 +1,4 @@
-"""Four-scope statistics for the v2 interaction pipeline."""
+"""第二阶段数据处理模块的六项统计入口。按原始全量、质量处理后全量、质量处理后训练范围和低频过滤后训练范围核算指标。"""
 
 from collections import Counter
 from contextlib import ExitStack
@@ -13,10 +13,12 @@ from schema import Q1_COLUMNS, RAW_COLUMNS
 
 
 def input_path(config, name):
+    """从 config 的输入清单中按名称 name 取路径，以项目根目录为基准返回解析后的绝对路径。"""
     return (common.ROOT / config["inputs"][name]["path"]).resolve()
 
 
 def read_daily_reference(config):
+    """读取 config 登记的日表独立统计证据，校验其通过状态，返回带证据路径与重算标记的参考数据。未配置该输入时返回 None。"""
     if "daily_evidence" not in config["inputs"]:
         return None
     path = input_path(config, "daily_evidence")
@@ -32,6 +34,10 @@ def read_daily_reference(config):
 
 
 def assert_subscope_order(candidate, previous, label, row_index):
+    """检查派生记录 candidate 的原始行号是否严格大于上一行号 previous。
+
+    row_index 是原始行号的列下标，label 标识报错的处理范围。无候选行或检查通过时返回 None，行号无效或逆序时抛出异常。
+    """
     if candidate is None:
         return
     if len(candidate) <= row_index or not candidate[row_index].isdecimal():
@@ -42,6 +48,11 @@ def assert_subscope_order(candidate, previous, label, row_index):
 
 
 def read_scopes(raw_path, quality_path, filtered_path, cutoff):
+    """按原始行号对齐三份 CSV，同时累计四个范围的数据。
+
+    raw_path、quality_path 和 filtered_path 分别指向原始交互、质量处理结果和低频过滤后的训练记录。cutoff 是训练时间上界 T1（不含）。
+    返回各范围的累加器、未纳入训练范围的分类计数，以及三份输入的路径、指纹、字节数和记录数。
+    """
     scopes = {name: metrics.ScopeAccumulator(name) for name in metrics.SCOPE_NAMES}
     excluded_from_train = Counter()
     user_cache = {}
@@ -147,7 +158,10 @@ def read_scopes(raw_path, quality_path, filtered_path, cutoff):
 
 
 def run(config, folder):
-    """Compute the six metrics, their denominators and paired changes."""
+    """核算六项统计和两组前后变化，将明细写入 folder，并返回含输出文件指纹的精简统计字典。
+
+    config 提供原始输入、可选参考证据和训练截止时间 T1，folder 是已有质量与过滤结果所在的运行目录。精简统计省略逐个序列长度的分布。
+    """
     folder = Path(folder).resolve()
     cutoff = Decimal(str(config["T1"]))
     sources, excluded_from_train, input_hashes = read_scopes(

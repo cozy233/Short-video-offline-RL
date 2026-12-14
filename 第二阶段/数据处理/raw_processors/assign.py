@@ -1,5 +1,5 @@
 # Computational helpers migrated from the local archive; historical CLI omitted.
-"""第2天第2步：固定用户组，保留全部记录并追加原始目标归属。"""
+"""第二阶段数据处理模块的固定分组与目标归属环节（第 2 天第 2 步）。为有效用户固定分组，按时间窗判定各原始位置的目标归属，输出全量交互和用户映射。"""
 from __future__ import annotations
 
 import csv
@@ -36,13 +36,14 @@ ID_PATTERN = re.compile(r'[0-9]+')
 
 
 def canonical_user(text):
+    """将非负 ASCII 整数文本 text 转为去前导零的用户 ID 字符串（零保留为 '0'），格式无效时返回 None。"""
     if ID_PATTERN.fullmatch(text) is None:
         return None
     return text.lstrip('0') or '0'
 
 
 def fixed_user_group(user_id):
-    """Return the full SHA-256 integer modulo 100 and its fixed user group."""
+    """根据十进制用户 ID 文本 user_id 的规范值计算 SHA-256 分桶，返回整数桶号（0 至 99）与对应的训练、验证或测试组名。"""
     if not isinstance(user_id, str):
         raise ValueError('User ID must be decimal text')
     canonical = canonical_user(user_id)
@@ -53,6 +54,7 @@ def fixed_user_group(user_id):
 
 
 def parse_timestamp(text):
+    """将时间戳文本 text 解析为有限 Decimal 秒数，缺失、无法解析或非有限时返回 None。"""
     stripped = text.strip()
     if not stripped or stripped.lower() in NULL_TOKENS:
         return None
@@ -64,7 +66,10 @@ def parse_timestamp(text):
 
 
 def assign_target(group, timestamp, *, t1=DEFAULT_T1, t2=DEFAULT_T2):
-    """Use only the fixed user group and finite exact timestamp for membership."""
+    """按固定用户组 group 和精确时间戳 timestamp 判定原位置的目标归属。
+
+    t1 是验证时间窗的含端点下界，t2 是测试时间窗的含端点下界。返回目标分区名与归属状态，未分配目标时分区名为空串。
+    """
     if group not in GROUPS:
         return '', 'invalid_user_id'
     if timestamp is None or not timestamp.is_finite():
@@ -76,13 +81,17 @@ def assign_target(group, timestamp, *, t1=DEFAULT_T1, t2=DEFAULT_T2):
 
 
 class HashingRaw(io.RawIOBase):
+    """包装二进制输入流，在读取数据的同时累计已读字节数和 SHA-256 摘要。"""
     def __init__(self, raw):
+        """以可读二进制流 raw 初始化读取器，将摘要和已读字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def readable(self):
+        """返回 True，表示该包装流支持读取。"""
         return True
 
     def readinto(self, target):
+        """从底层流向可写缓冲区 target 读取数据，更新实际已读字节的摘要与计数，返回底层流报告的读取长度。"""
         size = self.raw.readinto(target)
         if size:
             self.digest.update(memoryview(target)[:size])
@@ -91,10 +100,13 @@ class HashingRaw(io.RawIOBase):
 
 
 class HashingTextWriter:
+    """将文本编码后写入二进制流，同时记录写入字节的 SHA-256 摘要和总数。"""
     def __init__(self, raw):
+        """以可写二进制流 raw 初始化写入器，将摘要和写入字节数置为初始状态，返回 None。"""
         self.raw, self.digest, self.byte_count = raw, hashlib.sha256(), 0
 
     def write(self, text):
+        """将字符串 text 编为 UTF-8 并完整写入底层流，更新字节摘要和计数，返回写入的字符数。"""
         data = text.encode('utf-8')
         if self.raw.write(data) != len(data):
             raise OSError('Incomplete output write')
@@ -104,15 +116,21 @@ class HashingTextWriter:
 
 
 def signature(stat):
+    """从文件状态 stat 提取设备号、inode、字节数及纳秒修改时间，按此顺序返回元组以核对文件是否变化。"""
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
 def require(condition, message):
+    """检查条件 condition，成立时返回 None，失败时以 message 为错误说明抛出 ValueError。"""
     if not condition:
         raise ValueError(message)
 
 
 def process_csv(source, output, users, *, t1=DEFAULT_T1, t2=DEFAULT_T2, progress_every=2_000_000):
+    """读取身份与时间处理后的 CSV 路径 source，保留原行序，将带分组和目标归属的全量记录写到 output，唯一用户映射写到 users。
+
+    t1、t2 为验证和测试时间窗的起点，progress_every 为打印进度的记录间隔（0 关闭）。返回输入输出指纹、分组与目标统计、时间窗交叉计数和核查结果。
+    """
     source, output, users = (Path(path).resolve() for path in (source, output, users))
     require(len({source, output, users}) == 3, 'Source and outputs must be distinct')
     if output.exists() or users.exists():

@@ -1,8 +1,4 @@
-"""Collapse source attributes by video, then look them up for every training row.
-
-Standard library only. Upstream files are never rewritten; new runs cannot
-overwrite existing directories. Day-level behavior aggregates are not features.
-"""
+"""第二阶段数据处理模块的视频属性整理环节。按视频归并类别表和日表的属性，再逐条查找训练交互对应的视频，登记属性来源、可用性和冲突。"""
 from __future__ import annotations
 
 import argparse
@@ -22,19 +18,23 @@ MISSING = {"", "na", "n/a", "nan", "null", "none", "<na>"}
 
 
 def packed(value):
+    """将可序列化的值 value 编码为紧凑的 JSON 字符串，保留中文字符。"""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def missing(value):
+    """判断字段文本 value 去除首尾空白并转为小写后是否是已登记的缺失标记，返回布尔值。"""
     return value.strip().lower() in MISSING
 
 
 def video_id(value):
+    """校验原始视频 ID 文本 value 只含 ASCII 数字，返回去除前导零的字符串，全零 ID 规范为字符串 0。"""
     require(re.fullmatch(r"[0-9]+", value) is not None, f"非法视频ID: {value!r}")
     return value.lstrip("0") or "0"
 
 
 def parse_category(value):
+    """解析类别字段文本 value，返回排序去重的非负整数标签元组和状态。缺失、格式错误或空列表时返回 None 和对应原因。"""
     if missing(value):
         return None, "missing"
     try:
@@ -47,6 +47,7 @@ def parse_category(value):
 
 
 def parse_upload(value):
+    """解析源上传日期文本 value，返回标准年月日字符串和状态。缺失或日期无效时返回 None 和对应原因。"""
     if missing(value):
         return None, "missing"
     try:
@@ -57,6 +58,7 @@ def parse_upload(value):
 
 
 def parse_duration(value):
+    """解析源视频时长文本 value，返回以原单位毫秒表示的正有限 Decimal 和状态。缺失、非法、非有限或非正时返回 None 和对应原因。"""
     if missing(value):
         return None, "missing"
     try:
@@ -71,11 +73,13 @@ def parse_duration(value):
 
 
 def decimal_text(value):
+    """把十进制数值 value 格式化为非科学计数法文本，去除小数部分多余的末尾零和小数点。"""
     result = format(value, "f")
     return result.rstrip("0").rstrip(".") if "." in result else result
 
 
 def csv_rows(path, required):
+    """从输入 CSV 路径 path 读取 required 指定的列，每次产出从 1 开始的数据行号和以所选列名为键的字段字典。"""
     with Path(path).open(encoding="utf-8-sig", newline="", buffering=1024 * 1024) as stream:
         reader = csv.reader(stream, strict=True)
         header = next(reader)
@@ -87,6 +91,7 @@ def csv_rows(path, required):
 
 
 def new_video():
+    """返回一个视频的空属性汇总字典，分别存放来源行号、原始取值、有效取值、标签观测和各状态计数。"""
     rec = {"category_rows": [], "daily_rows": [], "daily_dates": Counter(),
            "daily_invalid_date_rows": 0, "category_duplicate_labels_removed": 0,
            "tag_raw": set(), "tag_complete": set(), "tag_counts": Counter(), "tag_observations": []}
@@ -96,6 +101,10 @@ def new_video():
 
 
 def collect_sources(category_path, daily_path):
+    """从类别 CSV 路径 category_path 和日特征 CSV 路径 daily_path 按规范视频 ID 归并来源记录。
+
+    依次返回逐视频属性汇总、两个来源的记录数、完整标签对的映射明细、标签 ID 到名称集合及名称到 ID 集合的映射。
+    """
     videos = defaultdict(new_video)
     id_names, name_ids = defaultdict(set), defaultdict(set)
     pair_rows, pair_videos, counts = Counter(), defaultdict(set), Counter()
@@ -152,6 +161,7 @@ def collect_sources(category_path, daily_path):
 
 
 def value_status(values, counts, source_present):
+    """根据有效取值集合 values、各行状态计数 counts 和来源是否存在的标记 source_present，返回来源缺失、冲突、唯一有效或无有效值等状态。"""
     if not source_present:
         return "source_absent"
     if len(values) > 1:
@@ -162,6 +172,10 @@ def value_status(values, counts, source_present):
 
 
 def video_record(key, rec, id_names, name_ids):
+    """整理规范视频 ID key 对应的来源汇总 rec，返回一行可写入属性表的字典。
+
+    id_names 和 name_ids 分别记录标签 ID 到名称及名称到 ID 的跨视频映射，用于标记冲突。结果保留来源行、可用值、占位标记和问题代码。
+    """
     cats, uploads, lengths = (rec[f"{field}_values"] for field in ("category", "upload", "length"))
     tags = rec["tag_complete"]
     cat_ok, upload_ok, length_ok = len(cats) == 1, len(uploads) == 1, len(lengths) == 1
@@ -231,6 +245,7 @@ def video_record(key, rec, id_names, name_ids):
 
 
 def write_table(path, rows, empty_columns=None):
+    """在 path 新建 CSV，写入字典行列表 rows。非空时使用首行的键作为表头，空表使用 empty_columns 给出的列名，无返回值。"""
     with path.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, list(rows[0]) if rows else empty_columns, lineterminator="\n")
         writer.writeheader()
@@ -238,6 +253,7 @@ def write_table(path, rows, empty_columns=None):
 
 
 def summarize(rows):
+    """对视频属性记录列表 rows 逐项统计属性缺失、冲突等情况，返回各项视频数、视频总数和比例。空列表的比例为 None。"""
     selected = {
         "category_unavailable": lambda r: not r["category_usable"],
         "category_conflict": lambda r: r["category_status"] == "conflict",
@@ -266,6 +282,11 @@ def summarize(rows):
 
 
 def build(category_path, daily_path, train_path, output, expected_training=None):
+    """生成来源属性表、训练视频属性表、标签映射和问题明细，返回来源计数、训练关联结果与属性质量统计。
+
+    category_path、daily_path 和 train_path 分别为类别表、视频日表和训练交互 CSV 路径，output 为已有输出目录。
+    可选的 expected_training 给出预期训练记录数与视频数，用于核对逐条查找后的范围。
+    """
     videos, counts, mapping, id_names, name_ids = collect_sources(category_path, daily_path)
     attributes = {key: video_record(key, rec, id_names, name_ids) for key, rec in videos.items()}
     # Complete the source dimension before reading training interactions.
@@ -330,6 +351,7 @@ def build(category_path, daily_path, train_path, output, expected_training=None)
 
 
 def main():
+    """从命令行读取配置路径和运行编号，核验上游输入并在新目录生成视频属性表、快照及运行记录，打印结果，无返回值。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=HERE / "video_attributes_config.json")
     parser.add_argument("--run-id", required=True)

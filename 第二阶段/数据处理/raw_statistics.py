@@ -1,4 +1,4 @@
-"""Recompute daily totals and the static-profile audit from raw CSVs."""
+"""第二阶段数据处理模块的原始表统计环节。全量汇总视频日表各计数字段，核查静态用户画像，并记录原始输入与统计输出的指纹。"""
 from __future__ import annotations
 
 import argparse
@@ -32,10 +32,12 @@ LIMITS = [
 
 
 def now():
+    """返回当前北京时间的 ISO 8601 字符串，包含 UTC+08:00 时区。"""
     return datetime.now(timezone(timedelta(hours=8))).isoformat()
 
 
 def fingerprint(path):
+    """读取 path 指定的文件，核对读取前后的大小与修改时间，返回绝对路径、SHA-256、字节数与纳秒修改时间。"""
     path = Path(path).resolve()
     before = path.stat()
     with path.open("rb") as stream:
@@ -48,16 +50,19 @@ def fingerprint(path):
 
 
 def write_new(path, value):
+    """将可序列化的 value 写入 path 指定的新 JSON 文件，成功时返回 None。"""
     with Path(path).open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.write("\n")
 
 
 def is_missing(value):
+    """检查字段文本 value 去除首尾空白并转小写后是否属于约定的缺失标记，返回布尔值。"""
     return value.strip().lower() in NULL_TOKENS
 
 
 def video_id_valid(value):
+    """返回视频 ID 原始文本 value 是否仅含 ASCII 数字且数值在非负有符号 64 位整数范围内，允许零及前导零。"""
     if re.fullmatch(r"[0-9]+", value) is None:
         return False
     canonical = value.lstrip("0") or "0"
@@ -65,6 +70,7 @@ def video_id_valid(value):
 
 
 def parse_date(value):
+    """将八位 YYYYMMDD 文本 value 转为日历日期，格式或日期无效时返回 None。"""
     if re.fullmatch(r"[0-9]{8}", value) is None:
         return None
     try:
@@ -74,6 +80,7 @@ def parse_date(value):
 
 
 def parse_nonnegative_integer(value):
+    """解析计数字段文本 value，返回整数和状态码。缺失、解析失败、非有限、负数或非整数时，数值位置为 None。"""
     if is_missing(value):
         return None, "missing"
     try:
@@ -90,7 +97,10 @@ def parse_nonnegative_integer(value):
 
 
 def summarize_daily_rows(header, rows):
-    """Read all records; assess each count independently, including zeros."""
+    """按列汇总视频日表。header 是 CSV 列名，rows 按原始顺序提供不含表头的各行字段值。
+
+    每个指标独立计入有效非负整数（含零）。返回全表行数、键与日期概况、各指标总和、排除原因计数及示例。
+    """
     if not header or len(header) != len(set(header)) or not {"video_id", "date", *FIELDS} <= set(header):
         raise ValueError("Missing or duplicate daily CSV columns")
     keys, videos, valid_videos, dates = Counter(), set(), set(), set()
@@ -179,7 +189,7 @@ def summarize_daily_rows(header, rows):
 
 
 def prepare_statistics(raw_dir, output):
-    """Return fresh daily_evidence after reading F4 and F2; never read old JSON."""
+    """从原始目录 raw_dir 读取视频日表与用户画像表，在 output 中写入统计、画像核查、证据及运行记录 JSON，返回新生成的日表证据文件路径。"""
     raw_dir, output = Path(raw_dir).resolve(), Path(output).resolve()
     if output == raw_dir or raw_dir.is_relative_to(output):
         raise ValueError("Statistics output must not contain the raw input directory")
@@ -229,6 +239,7 @@ def prepare_statistics(raw_dir, output):
 
 
 def main():
+    """从命令行读取原始数据和输出目录，生成统计与画像核查文件，打印通过状态及日表证据路径，返回 None。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)

@@ -1,0 +1,313 @@
+{
+  "evidence_file": "第7天原始输入重建独立对账_2026-12-07.json",
+  "evidence_sha256": "a2688c8fdd6b786fa3e657027ae64d7fcd512fda14e8fc369639c2ca0e2f7c70",
+  "binary": {
+    "upstream/raw": {
+      "sha256": "4ee1a72ff9ce4e86ef50525da9dfd7aefcefa717b37c9d570010f689c42f4ef9",
+      "size_bytes": 1083521226
+    },
+    "upstream/category": {
+      "sha256": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e",
+      "size_bytes": 113130
+    },
+    "upstream/quality_v1": {
+      "sha256": "5376e098a1baf4e802fd9dd725c11f92b7c738e8d63d0e635459855fdf215bbe",
+      "size_bytes": 7704492906
+    },
+    "upstream/fixed_users": {
+      "sha256": "de5843c7d85f193d57795942f42624ad380d263fa792b4da808e87d409468346",
+      "size_bytes": 101761
+    },
+    "upstream/targets": {
+      "sha256": "8bf2db20a0b3498af2c8cff483d92acea4aec2707bac01b6cbfe11771e9f6d52",
+      "size_bytes": 555279546
+    },
+    "upstream/no_target_users": {
+      "sha256": "aef8ca4d7ec69d864628343e00cbdd3a710a5cd9774d5fc619c399190b75aeb0",
+      "size_bytes": 1551
+    },
+    "upstream/target_reasons": {
+      "sha256": "9a7005ebc56dadb2c7e3d6ab967788c140d3812c402d84dc18a8570df57e1dff",
+      "size_bytes": 74
+    },
+    "upstream/identity/identity.csv": {
+      "sha256": "341b97d4b37a25c24580b123e38936f525e25d4715f15118ff0540a7254f190e",
+      "size_bytes": 1901401442
+    },
+    "upstream/identity/exceptions.csv": {
+      "sha256": "2dae427c0fefa010aed86af737f3e49eead427d609d52747323b142071d24ebf",
+      "size_bytes": 244
+    },
+    "upstream/assignment/assigned.csv": {
+      "sha256": "e8a70f618bcee215eecd68c913da9df28d01ab33b97ed1f54220855df8756aa6",
+      "size_bytes": 2268910201
+    },
+    "upstream/assignment/users.csv": {
+      "sha256": "de5843c7d85f193d57795942f42624ad380d263fa792b4da808e87d409468346",
+      "size_bytes": 101761
+    },
+    "upstream/quality/确认重复存储对应关系.csv": {
+      "sha256": "7dab398c3d0b76845c5bf7ed387f7399dab190c453c7ed1f24c33e9c248f58e7",
+      "size_bytes": 106
+    },
+    "core/quality.csv": {
+      "sha256": "bd937261e4a7ef7fe836302aefdbb016f641151136a41523460c46ae28298307",
+      "size_bytes": 7451687065
+    },
+    "core/trace.csv": {
+      "sha256": "817ec497247123be8e007d651faf67403ad9d9a0ff3783eade490b7fb262be04",
+      "size_bytes": 871619020
+    },
+    "core/merge_mapping.csv": {
+      "sha256": "aa3a3453a7a45001d6cfaf8d00ea755b6fbeb5a3a0e5b24452cad51d348676e0",
+      "size_bytes": 81428330
+    },
+    "core/target_h.csv": {
+      "sha256": "5b3cce491eaa74a23ffc61b14c87614c98b2323e4ad2e5a278783e3167770b4c",
+      "size_bytes": 695769535
+    },
+    "core/history_members.csv": {
+      "sha256": "d05e08769522fe06f7d5d9e67b701ccbcde32acf3cdfea8cb4672279e39be962",
+      "size_bytes": 372858088
+    },
+    "core/training_h_distribution.csv": {
+      "sha256": "42fbe3410146d5d7c8fd48fa59ddf150c6d02c33c2a452cc3f3711144b8784bf",
+      "size_bytes": 45560
+    },
+    "core/user_frequency.csv": {
+      "sha256": "949affa9da6844e5d16365f551e1b7f6ad67f541adb62f6b2ddfe005cabbba09",
+      "size_bytes": 54170
+    },
+    "core/video_frequency.csv": {
+      "sha256": "4b0865c94aa43a74f1ee6dc8ead967d301fa41ee7df5e2a340cae79be7e85560",
+      "size_bytes": 68110
+    },
+    "core/long_tail.csv": {
+      "sha256": "9a0f314d626a95e45b1d6f03f91a7f0ebaf959e027ad8edf3b19b0260584e5be",
+      "size_bytes": 30968
+    },
+    "core/training_fates.csv": {
+      "sha256": "4632ce317a93ecf1a1be7e654c546bb207c91a634d073f14ed06d7abac73047f",
+      "size_bytes": 217703523
+    },
+    "core/filtered_train.csv": {
+      "sha256": "449c642123e96f1d3bc7c1345be772ca7db79137a4cee750017722873fe35aad",
+      "size_bytes": 4131637740
+    },
+    "core/metrics_summary.csv": {
+      "sha256": "44abc58cc8516dd132c659e3465ea458bf63f05fe022048c6fbb183d90e789c4",
+      "size_bytes": 1322
+    },
+    "core/observable_interactions.csv": {
+      "sha256": "90add86ca2f97d54a3e5c80f5457ae4568202c9086e60910ca42d3324d2b700e",
+      "size_bytes": 2578
+    },
+    "core/sequence_per_user.csv": {
+      "sha256": "072b89fbed5d24f16b0aaa9bc333f1a276dee67a598b696af997c0345a72b515",
+      "size_bytes": 570047
+    },
+    "core/sequence_exact.csv": {
+      "sha256": "b4cf7cb8f732468d4d43ef786e85d630ce15391be8ab047a6512cf7c20c053a8",
+      "size_bytes": 868988
+    },
+    "core/sequence_bins.csv": {
+      "sha256": "5f67da3cd194e762f4a124c80f040759d7b7976d69e06c41f9802fe76dc6e9d3",
+      "size_bytes": 2542
+    },
+    "core/count_changes.csv": {
+      "sha256": "d708e0ad2ce42fbafd17e9f3aff2b03c694e8f39b3ea45c17fe57ce8c1969f9d",
+      "size_bytes": 511177
+    },
+    "core/distribution_changes.csv": {
+      "sha256": "4dba622a29b86ccbbba1f97093eb1d883e35bcc0a467998e795897462333f965",
+      "size_bytes": 1232511
+    },
+    "core/attribute_coverage.csv": {
+      "sha256": "43adb3bc9811a01959fcfe6542d0c4db202607b12b6f510090ea291871afb070",
+      "size_bytes": 378
+    },
+    "attributes/video_attributes_all.csv": {
+      "sha256": "d221df541e1dd3c6557e69b18bf7fb8d7f6f42c05bbdd905532b06a0c3d80f62",
+      "size_bytes": 26105798
+    },
+    "attributes/training_video_attributes.csv": {
+      "sha256": "b287849da71bc190887f20f9b8f76581904c27b143c5c525ef0b0b98bb90cd18",
+      "size_bytes": 22028582
+    },
+    "attributes/content_tag_mapping.csv": {
+      "sha256": "ea979c8296907cc0d19a691e6e63d48f26d78e5f1d172ce9e69eeb85d2c8e530",
+      "size_bytes": 13807
+    },
+    "attributes/attribute_issues.csv": {
+      "sha256": "62095220aa4f6565ec274edd8dbed32dd496a62e75db4335fc453e985a4788cd",
+      "size_bytes": 6166987
+    },
+    "library/video_library.csv": {
+      "sha256": "e1330d38182a14573930974257338c81d4ed7bd5539391bd0fc9d8b3ada7a1de",
+      "size_bytes": 1042878
+    },
+    "library/action_to_video.csv": {
+      "sha256": "33d007e197408a5d9fbfbab3348feef2cc87c2eb0e1892942797ab25954b0a7a",
+      "size_bytes": 105994
+    },
+    "library/query_to_video.csv": {
+      "sha256": "9a4e652f1c7a1247e7416a05265d331b96e5172efcd1245afbc5e29881aea403",
+      "size_bytes": 149590
+    },
+    "library/category_vocabulary.csv": {
+      "sha256": "1eecf15f1ce4dd7ae1dccc1577cae5bf6751bf2da1640910d0e699b57f3c6c41",
+      "size_bytes": 693
+    },
+    "candidates/target_candidates.csv": {
+      "sha256": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+      "size_bytes": 1384590224
+    },
+    "candidates/candidate_sets.csv": {
+      "sha256": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+      "size_bytes": 3550988
+    },
+    "coverage/position_assessment.csv": {
+      "sha256": "410ff4c90c0209aa6871a3050980d2d8532f52c1fc623fb9c9768f0430db01da",
+      "size_bytes": 1016397377
+    },
+    "coverage/coverage_summary.csv": {
+      "sha256": "7eeeb450b5c0c512bebd19c8794274d5f8321670a38784c2ebc8d0e1a5e9336f",
+      "size_bytes": 878
+    },
+    "coverage/reason_counts.csv": {
+      "sha256": "58ab172e933a9bdfee8b3f28c2c8cda6b1f1b6545cfaee3e5051e7ea58abbb34",
+      "size_bytes": 6338
+    },
+    "coverage/reason_combinations.csv": {
+      "sha256": "f1e80bab12c50a444e8228ffaeadabc4f2833832784fa5a7bc5c446fddf69ad1",
+      "size_bytes": 5782
+    },
+    "coverage/reason_pairs.csv": {
+      "sha256": "5e475dbb85649947d514e162be3e602a137640e55c427558e4f6a6f3dcc58427",
+      "size_bytes": 2398
+    },
+    "features/history_events.csv.gz": {
+      "sha256": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+      "size_bytes": 551412277
+    },
+    "features/target_features.csv.gz": {
+      "sha256": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+      "size_bytes": 2485704263
+    },
+    "day5/positions.csv.gz": {
+      "sha256": "2f3dc794a7f0a4f26e6f01817a2641e1ceb8774bc283f7e8b7bd4803ac6d2b36",
+      "size_bytes": 143812079
+    },
+    "day5/sessions.csv.gz": {
+      "sha256": "0e2c263c9e8f1045b2f357850a708f6bff2928e9ef67c1a84908f08f280fcb3f",
+      "size_bytes": 12259873
+    },
+    "day5/training_positions.csv.gz": {
+      "sha256": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+      "size_bytes": 5774529
+    },
+    "day5/users.csv": {
+      "sha256": "1d9316080a3996a377a819397d7f41872d295255b53262791f7055a7af34a58d",
+      "size_bytes": 333632
+    }
+  },
+  "business": {
+    "core/time_and_training_rules": {
+      "sha256": "bf404034a2bce4825297b8325e9b0ecb871a66d7989a6116dce065df99760455",
+      "leaf_count": 7
+    },
+    "upstream/registry_business": {
+      "sha256": "0ab7eb78102acb8f34299d3f59edb5be1065aeff9b109c8be6e35e2c22bc2d0c",
+      "leaf_count": 35
+    },
+    "upstream/quality_field_dictionary": {
+      "sha256": "bc3c061e2ad2a1d5571393def869c89919e82ec16861c2bc2da9b06de95bc089",
+      "leaf_count": 162
+    },
+    "core/split_business_result": {
+      "sha256": "ad03ad26faecf89620549c172131331f1eba143a59e1825869e16da83f396e64",
+      "leaf_count": 10
+    },
+    "core/clean_business_result": {
+      "sha256": "584cf0655f015f83a3682e161a234b7b316ce15c2f9762d1597b5d766914e895",
+      "leaf_count": 118
+    },
+    "core/history_business_result": {
+      "sha256": "b9b49e890c1c0e62aca2e8abd294ee4e489581ce2d470abfe2ac2c7cafa90a03",
+      "leaf_count": 14
+    },
+    "core/frequency_business_result": {
+      "sha256": "67a007310f9586273db0d19196e5b85fdd0df7f87d3e44038c84a37dbb5fab5b",
+      "leaf_count": 26
+    },
+    "core/independent_check_business": {
+      "sha256": "99562464235fe3020c21fee010235dccbb606f51f22bc7f6413031bc8a10f487",
+      "leaf_count": 42
+    },
+    "core/all_statistics_business": {
+      "sha256": "0ffa21f93478e779e4f640a391470a9eb4b1442a24f4352d8555c5a048ec84d1",
+      "leaf_count": 153400
+    },
+    "history/threshold_and_training_denominators": {
+      "sha256": "8b31731f8b029187e00cf6c07b9c7b02dab43a95bcd1b5d5a8bc4cbbecb2f417",
+      "leaf_count": 6
+    },
+    "attributes/run_business_result": {
+      "sha256": "4d23460e7d6a88ad98c2241cd72e003435b971d364801389907bacf659575449",
+      "leaf_count": 129
+    },
+    "library/run_business_result": {
+      "sha256": "31213539c78aced585e98fdd802ad83b6a32c401ae07ba669a11d1063fc9b26c",
+      "leaf_count": 18
+    },
+    "candidates/run_business_result": {
+      "sha256": "6e6bdbeb97e48560b085dfeea6b0b98ca6fd03cea1e1d353d072118618fe643b",
+      "leaf_count": 57
+    },
+    "coverage/complete_summary": {
+      "sha256": "4359751dd71001b268d1b41f63b8419fe6401eb9ca70166b3bd487b40355e399",
+      "leaf_count": 370
+    },
+    "features/complete_summary": {
+      "sha256": "499cf37dbe876adf1f01955cbd70abdd48470ef39a3886df1dc5c467cef60b58",
+      "leaf_count": 263
+    },
+    "day5/complete_summary": {
+      "sha256": "0286bd0997e8bdd9aa80bc3560047c835e2bde7fecf995d70014c1d7eb217825",
+      "leaf_count": 334
+    },
+    "library/special_tokens": {
+      "sha256": "f9b03f71a63f282c72ff4ec093db28c82f8f3a612be102b7cef48b9c77e59e36",
+      "leaf_count": 73
+    },
+    "library/frozen_business_policy": {
+      "sha256": "1e9e44028671ce5c11df9f6a94c3813846231fbf844ea3d0bee7b13a9fc9be25",
+      "leaf_count": 38
+    },
+    "statistics/daily_business": {
+      "sha256": "5a91e25f744a67a417becacc775ed57df76cd1be9d6d90f442bf2ab94a504d2d",
+      "leaf_count": 184
+    },
+    "statistics/profile_complete_audit": {
+      "sha256": "379508c9a59223ca5dfabd19eecb3e4687e48433925f7c712fda182b0f53a8d7",
+      "leaf_count": 491
+    },
+    "statistics/daily_original_source_identity": {
+      "sha256": "515e93d9463e33a5c08ea6cab0034ca09249ee9b100500e68efd6165309c26e0",
+      "leaf_count": 2
+    },
+    "statistics/profile_original_source_identity": {
+      "sha256": "263d201e09fe890aaba6cfba23c4a4bf431a6e5255a15806420295c85c21eac2",
+      "leaf_count": 2
+    }
+  },
+  "input_bindings": {
+    "raw": "4ee1a72ff9ce4e86ef50525da9dfd7aefcefa717b37c9d570010f689c42f4ef9",
+    "category": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e",
+    "quality_v1": "5376e098a1baf4e802fd9dd725c11f92b7c738e8d63d0e635459855fdf215bbe",
+    "fixed_users": "de5843c7d85f193d57795942f42624ad380d263fa792b4da808e87d409468346",
+    "targets": "8bf2db20a0b3498af2c8cff483d92acea4aec2707bac01b6cbfe11771e9f6d52",
+    "no_target_users": "aef8ca4d7ec69d864628343e00cbdd3a710a5cd9774d5fc619c399190b75aeb0",
+    "target_reasons": "9a7005ebc56dadb2c7e3d6ab967788c140d3812c402d84dc18a8570df57e1dff"
+  }
+}

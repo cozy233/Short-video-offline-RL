@@ -1,0 +1,347 @@
+{
+  "started_at_beijing": "2026-12-13T16:08:24.061132+08:00",
+  "status": "complete",
+  "identity": {
+    "config": "7a685e8a7babeecba631478c6051cc511f047803f74cc4e851c635c91d1fdc2e",
+    "samples": "854c7ae51c3628ff6c0d8bd9923c87710e7102a7be1365817886d3993606766f",
+    "sample_receipt": "9b66b7c358579c0db89225c63be3f73c0dea73c2078316c0c092eacc330032ab",
+    "code": {
+      "第二阶段/sasrec/train.py": "990acd999dff061f1094749b9369f0ece1d9ff058186c23ffd1af6f918feab43",
+      "第二阶段/sasrec/model.py": "c2c90ca10817293c8834cc0ed4e5a325c3332aa1f774f8cca8ddae4437f02850",
+      "第二阶段/sasrec/training_step.py": "8ca0edd1d4f644b5b022fc8770dd53f5d9001e81e44b40340fa1e622abaa54f9",
+      "第二阶段/sasrec/training_data.py": "a355052ab5a62d620b017cb0787d61f78812fca56356d34acf878898303fca28",
+      "第二阶段/sasrec/validation.py": "7b7c807de23c279847957c3fd16f92208d735bd46e8139457bea436dfa03ae21",
+      "第二阶段/sasrec/checkpoints.py": "1e18cbb918f1a0b88310946c109f8d68c4e7fafce5adfe915d568bed924d569b",
+      "第二阶段/sasrec/sample_rules.py": "a3fbc9e0146a997fd7bc03344f03250b3658404c380bdf269b56c2df80cd36c7",
+      "第二阶段/sasrec/sample_inputs.py": "4f056bfd9c952da36c830eb9d240b9e39b0f6ee1d3fe69efcc72d2db230649e2",
+      "第二阶段/数据处理/common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95"
+    }
+  },
+  "provenance": {
+    "repository_head": "3ab4d2be802100b28d11ecb8f1b58989b16f01ee",
+    "design_commit": "8e70a54097f5bf014ad450d60d12fa08063027b8",
+    "working_tree_status": [
+      " M AGENTS.md",
+      " M CHANGELOG.md",
+      " D 推荐链路图_白底.drawio",
+      " D 推荐链路图_白底.png",
+      " M 第一阶段/项目详细技术方案_2026-11-30.md",
+      "?? 第一阶段/推荐链路图_白底.drawio",
+      "?? 第一阶段/推荐链路图_白底.png",
+      "?? 第二阶段/sasrec/initial_gap_check.py",
+      "?? 第二阶段/sasrec/tuning_ge2_emb64_config.json",
+      "?? 第二阶段/sasrec/tuning_ge2_lr0005_config.json"
+    ],
+    "code_sha256": {
+      "第二阶段/sasrec/train.py": "990acd999dff061f1094749b9369f0ece1d9ff058186c23ffd1af6f918feab43",
+      "第二阶段/sasrec/model.py": "c2c90ca10817293c8834cc0ed4e5a325c3332aa1f774f8cca8ddae4437f02850",
+      "第二阶段/sasrec/training_step.py": "8ca0edd1d4f644b5b022fc8770dd53f5d9001e81e44b40340fa1e622abaa54f9",
+      "第二阶段/sasrec/training_data.py": "a355052ab5a62d620b017cb0787d61f78812fca56356d34acf878898303fca28",
+      "第二阶段/sasrec/validation.py": "7b7c807de23c279847957c3fd16f92208d735bd46e8139457bea436dfa03ae21",
+      "第二阶段/sasrec/checkpoints.py": "1e18cbb918f1a0b88310946c109f8d68c4e7fafce5adfe915d568bed924d569b",
+      "第二阶段/sasrec/sample_rules.py": "a3fbc9e0146a997fd7bc03344f03250b3658404c380bdf269b56c2df80cd36c7",
+      "第二阶段/sasrec/sample_inputs.py": "4f056bfd9c952da36c830eb9d240b9e39b0f6ee1d3fe69efcc72d2db230649e2",
+      "第二阶段/数据处理/common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95"
+    },
+    "config_file": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/sasrec/tuning_ge2_emb64_config.json",
+      "sha256": "7a685e8a7babeecba631478c6051cc511f047803f74cc4e851c635c91d1fdc2e",
+      "size_bytes": 3449,
+      "mtime_ns": 1797149017911886300
+    },
+    "frozen_inputs": {
+      "day5/training_positions.csv.gz": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/day5/training_positions.csv.gz",
+        "sha256": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+        "size_bytes": 5774529,
+        "mtime_ns": 1796626632705422100
+      },
+      "features/target_features.csv.gz": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/features/target_features.csv.gz",
+        "sha256": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+        "size_bytes": 2485704263,
+        "mtime_ns": 1796626213075788500
+      },
+      "features/history_events.csv.gz": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/features/history_events.csv.gz",
+        "sha256": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+        "size_bytes": 551412277,
+        "mtime_ns": 1796626213076791500
+      },
+      "candidates/target_candidates.csv": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/candidates/target_candidates.csv",
+        "sha256": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+        "size_bytes": 1384590224,
+        "mtime_ns": 1796624950858068800
+      },
+      "candidates/candidate_sets.csv": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/candidates/candidate_sets.csv",
+        "sha256": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+        "size_bytes": 3550988,
+        "mtime_ns": 1796624950858068800
+      },
+      "library/special_tokens.json": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/library/special_tokens.json",
+        "sha256": "93c6ab7c9e7457fd513623ee59058cdb26603f70e9e0fa062d8c3354b65c14ec",
+        "size_bytes": 870,
+        "mtime_ns": 1796624715930684000
+      },
+      "day5/positions.csv.gz": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/day5/positions.csv.gz",
+        "sha256": "2f3dc794a7f0a4f26e6f01817a2641e1ceb8774bc283f7e8b7bd4803ac6d2b36",
+        "size_bytes": 143812079,
+        "mtime_ns": 1796626632706443100
+      },
+      "day5/users.csv": {
+        "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/day5/users.csv",
+        "sha256": "1d9316080a3996a377a819397d7f41872d295255b53262791f7055a7af34a58d",
+        "size_bytes": 333632,
+        "mtime_ns": 1796626632704074000
+      }
+    },
+    "effective_samples": {
+      "path": "D:/ljx/unsw/Bytedance/output/sasrec/2026-12-10-freq2/samples/samples.jsonl",
+      "sha256": "854c7ae51c3628ff6c0d8bd9923c87710e7102a7be1365817886d3993606766f",
+      "size_bytes": 350766363,
+      "mtime_ns": 1796895656177293500
+    },
+    "sample_receipt": {
+      "path": "D:/ljx/unsw/Bytedance/output/sasrec/2026-12-10-freq2/samples/run.json",
+      "sha256": "9b66b7c358579c0db89225c63be3f73c0dea73c2078316c0c092eacc330032ab",
+      "size_bytes": 2972,
+      "mtime_ns": 1796895656403458400
+    },
+    "sample_count": 1671142
+  },
+  "config": {
+    "prepared_on": "2026-12-13",
+    "repository_head_at_preparation": "3ab4d2be802100b28d11ecb8f1b58989b16f01ee",
+    "data": {
+      "version": "v2-week2-from-raw-20261207-01",
+      "root": "第二阶段/预处理数据/v2-week2-from-raw-20261207-01",
+      "min_training_video_frequency": 2,
+      "frozen_input_sha256": {
+        "day5/training_positions.csv.gz": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+        "features/target_features.csv.gz": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+        "features/history_events.csv.gz": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+        "candidates/target_candidates.csv": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+        "candidates/candidate_sets.csv": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+        "library/special_tokens.json": "93c6ab7c9e7457fd513623ee59058cdb26603f70e9e0fa062d8c3354b65c14ec",
+        "day5/positions.csv.gz": "2f3dc794a7f0a4f26e6f01817a2641e1ceb8774bc283f7e8b7bd4803ac6d2b36",
+        "day5/users.csv": "1d9316080a3996a377a819397d7f41872d295255b53262791f7055a7af34a58d"
+      }
+    },
+    "model_input": "推荐前最近 10 条观看记录的视频 ID，按既有查询索引编码。",
+    "model_config": {
+      "query_count": 7263,
+      "max_len": 10,
+      "embedding_dim": 64,
+      "num_layers": 1,
+      "num_heads": 2,
+      "ffn_dim": 64,
+      "dropout": 0.0
+    },
+    "training": {
+      "optimizer": {
+        "name": "Adam",
+        "learning_rate": 0.001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0
+      },
+      "loss": "BCEWithLogitsLoss",
+      "batch_size": 32,
+      "sampling_seed": 20261209,
+      "initialization_seed": 20261209,
+      "epochs": 5,
+      "validate_every_epochs": 1,
+      "epoch_scope": "完整遍历一次全量生成的有效训练样本。"
+    },
+    "validation": {
+      "partition": "validation",
+      "scoreable": 1,
+      "ranking": "对每个可评分位置的全部合法候选打分。候选不足 10 个时取全部并记录，同分按固定动作索引处理。",
+      "select_checkpoint_by": "NDCG@10",
+      "aggregation": "在共同可评分的验证位置上先按用户各自求平均，再对有可评分位置的用户等权平均，取指标最高的检查点。",
+      "also_report": [
+        "Recall@10",
+        "验证覆盖情况",
+        "训练稳定性"
+      ]
+    },
+    "device": {
+      "sample_generation": "cpu",
+      "training_and_validation": "cuda",
+      "conda_env_for_gpu": "9517_fuxian",
+      "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "pytorch": "2.7.1+cu128",
+      "cuda": "12.8"
+    },
+    "conditional_followups": {
+      "epochs": "若第 3 轮验证用户等权 NDCG@10 仍改善且时间允许，可继续到总计 5 轮。",
+      "learning_rate": "若训练损失持续大幅震荡，下一次仅将学习率改为 0.0005。",
+      "embedding_dim": "若训练稳定但验证表现停滞，再单独比较 32 维与 64 维。",
+      "min_training_video_frequency": "取得 ≥2 次基线验证结果后，再进行 ≥1 次的入库门槛对照。"
+    },
+    "tuning_note": "相对 baseline_ge2_config.json 仅将 embedding_dim 从 32 改为 64，训练 5 轮。",
+    "run_record_note": "正式入口补齐后，在该次运行记录中登记实际开跑时间、代码提交号、所用脚本与配置的 SHA-256、实际输入（含全量监督样本）的路径与 SHA-256，以及实际环境、PyTorch、CUDA、模型设备和显卡型号。"
+  },
+  "cuda_graph": true,
+  "sample_order": "各轮顺序读取冻结监督样本，每条一次，保留最后不足一批的样本。",
+  "checkpoint_selection": "已训练轮次中验证用户等权 NDCG@10 最高者，同值保留较早轮次。",
+  "runtime": {
+    "environment": "9517_fuxian",
+    "python_executable": "C:\\Users\\ROG\\.conda\\envs\\9517_fuxian\\python.exe",
+    "python": "3.11.15",
+    "pytorch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "device": "cuda",
+    "optimizer": "Adam(fused=True, capturable=True)",
+    "model_device": "cuda:0"
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "sample_count": 1671142,
+      "optimizer_updates": 52224,
+      "sample_weighted_mean_loss": 0.5177343470279133,
+      "training_seconds": 29.03848519999883,
+      "cumulative_adam_steps": 52224,
+      "validation": {
+        "original_positions": 137817,
+        "scoreable_positions": 82087,
+        "fixed_users": 760,
+        "scoreable_users": 745,
+        "short_pool_positions": 0,
+        "recall_at_10": 0.01499455416266937,
+        "ndcg_at_10": 0.0076547770109026934,
+        "validation_seconds": 0.524512899981346
+      },
+      "completed_at_beijing": "2026-12-13T16:11:15.310234+08:00"
+    },
+    {
+      "epoch": 2,
+      "sample_count": 1671142,
+      "optimizer_updates": 52224,
+      "sample_weighted_mean_loss": 0.41837342363887814,
+      "training_seconds": 28.789593099994818,
+      "cumulative_adam_steps": 104448,
+      "validation": {
+        "original_positions": 137817,
+        "scoreable_positions": 82087,
+        "fixed_users": 760,
+        "scoreable_users": 745,
+        "short_pool_positions": 0,
+        "recall_at_10": 0.018509351122762443,
+        "ndcg_at_10": 0.008379396111288677,
+        "validation_seconds": 0.5647631000028923
+      },
+      "completed_at_beijing": "2026-12-13T16:11:44.742719+08:00"
+    },
+    {
+      "epoch": 3,
+      "sample_count": 1671142,
+      "optimizer_updates": 52224,
+      "sample_weighted_mean_loss": 0.39135587382049175,
+      "training_seconds": 28.960744300013175,
+      "cumulative_adam_steps": 156672,
+      "validation": {
+        "original_positions": 137817,
+        "scoreable_positions": 82087,
+        "fixed_users": 760,
+        "scoreable_users": 745,
+        "short_pool_positions": 0,
+        "recall_at_10": 0.02068622855280701,
+        "ndcg_at_10": 0.01004605965905374,
+        "validation_seconds": 0.5435746999864932
+      },
+      "completed_at_beijing": "2026-12-13T16:12:14.282675+08:00"
+    },
+    {
+      "epoch": 4,
+      "sample_count": 1671142,
+      "optimizer_updates": 52224,
+      "sample_weighted_mean_loss": 0.3750222406796675,
+      "training_seconds": 28.574621700012358,
+      "cumulative_adam_steps": 208896,
+      "validation": {
+        "original_positions": 137817,
+        "scoreable_positions": 82087,
+        "fixed_users": 760,
+        "scoreable_users": 745,
+        "short_pool_positions": 0,
+        "recall_at_10": 0.026856378077330448,
+        "ndcg_at_10": 0.012912612179432894,
+        "validation_seconds": 0.5644133000168949
+      },
+      "completed_at_beijing": "2026-12-13T16:12:43.460272+08:00"
+    },
+    {
+      "epoch": 5,
+      "sample_count": 1671142,
+      "optimizer_updates": 52224,
+      "sample_weighted_mean_loss": 0.36421795040882815,
+      "training_seconds": 28.61602800001856,
+      "cumulative_adam_steps": 261120,
+      "validation": {
+        "original_positions": 137817,
+        "scoreable_positions": 82087,
+        "fixed_users": 760,
+        "scoreable_users": 745,
+        "short_pool_positions": 0,
+        "recall_at_10": 0.026017159947322427,
+        "ndcg_at_10": 0.01247167376098906,
+        "validation_seconds": 0.5739355999976397
+      },
+      "completed_at_beijing": "2026-12-13T16:13:12.687679+08:00"
+    }
+  ],
+  "best_epoch": 4,
+  "best_ndcg_at_10": 0.012912612179432894,
+  "initial_validation": {
+    "original_positions": 137817,
+    "scoreable_positions": 82087,
+    "fixed_users": 760,
+    "scoreable_users": 745,
+    "short_pool_positions": 0,
+    "recall_at_10": 0.020697956293504478,
+    "ndcg_at_10": 0.019756875502241988,
+    "validation_seconds": 16.240896400006022
+  },
+  "first_reload_check": {
+    "epoch": 1,
+    "model_state_equal": true,
+    "adam_state_equal": true,
+    "adam_parameters_with_state": 17,
+    "probe_logits_equal": true,
+    "probe_logits": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.15643656253814697,
+        -0.8265944719314575
+      ]
+    ]
+  },
+  "finished_at_beijing": "2026-12-13T16:13:12.704674+08:00",
+  "checkpoints": {
+    "latest": {
+      "path": "D:/ljx/unsw/Bytedance/output/sasrec/2026-12-13-freq2-emb64/train/latest.pt",
+      "sha256": "8731f50975edb48020ddbe98db95c3500025859dc1e8e0fa46c08cb2b7e5a257",
+      "size_bytes": 5927057,
+      "mtime_ns": 1797149592700470600
+    },
+    "best": {
+      "path": "D:/ljx/unsw/Bytedance/output/sasrec/2026-12-13-freq2-emb64/train/best.pt",
+      "sha256": "719a21253101268cbcc7d379d5eb13d549a14a775d1ad39612f4579be86cd7f0",
+      "size_bytes": 5926929,
+      "mtime_ns": 1797149563491680700
+    }
+  }
+}

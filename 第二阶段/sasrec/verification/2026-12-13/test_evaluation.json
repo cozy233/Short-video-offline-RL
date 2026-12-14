@@ -1,0 +1,271 @@
+{
+  "git_head": "3ab4d2be802100b28d11ecb8f1b58989b16f01ee",
+  "data_version": "v2-week2-from-raw-20261207-01",
+  "partition": "test",
+  "evaluation_batch_size": 256,
+  "ranking": "每个可评分位置按当日全部合法候选的分数降序排序，同分按固定动作索引升序。",
+  "aggregation": "先在每个用户的可评分位置内平均，再对有可评分位置的用户等权平均。",
+  "device": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "environment": "9517_fuxian",
+    "python_executable": "C:\\Users\\ROG\\.conda\\envs\\9517_fuxian\\python.exe",
+    "pytorch": "2.7.1+cu128",
+    "cuda": "12.8"
+  },
+  "provenance": {
+    "code_sha256": {
+      "第二阶段/sasrec/train.py": "990acd999dff061f1094749b9369f0ece1d9ff058186c23ffd1af6f918feab43",
+      "第二阶段/sasrec/model.py": "c2c90ca10817293c8834cc0ed4e5a325c3332aa1f774f8cca8ddae4437f02850",
+      "第二阶段/sasrec/training_step.py": "8ca0edd1d4f644b5b022fc8770dd53f5d9001e81e44b40340fa1e622abaa54f9",
+      "第二阶段/sasrec/training_data.py": "a355052ab5a62d620b017cb0787d61f78812fca56356d34acf878898303fca28",
+      "第二阶段/sasrec/validation.py": "7b7c807de23c279847957c3fd16f92208d735bd46e8139457bea436dfa03ae21",
+      "第二阶段/sasrec/checkpoints.py": "1e18cbb918f1a0b88310946c109f8d68c4e7fafce5adfe915d568bed924d569b",
+      "第二阶段/sasrec/sample_rules.py": "a3fbc9e0146a997fd7bc03344f03250b3658404c380bdf269b56c2df80cd36c7",
+      "第二阶段/sasrec/sample_inputs.py": "4f056bfd9c952da36c830eb9d240b9e39b0f6ee1d3fe69efcc72d2db230649e2",
+      "第二阶段/数据处理/common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95",
+      "第二阶段/sasrec/initial_gap_check.py": "f1429ddb44d0125f73b5be89f0e05f9a9e0f766252aceb2737469e3a31b74efd",
+      "第二阶段/sasrec/evaluate_test.py": "ce8cfc020712c6703e379753fa99356ffdfa6703f15ba76d933fdd584e09fad0",
+      "第二阶段/sasrec/test_evaluate_test.py": "f824019bb963d36fe4bfc4ca4343e45a98e11d1acd724d9da1b8b237c8aea425"
+    },
+    "config_sha256": {
+      "第二阶段/sasrec/tuning_ge2_emb64_config.json": "7a685e8a7babeecba631478c6051cc511f047803f74cc4e851c635c91d1fdc2e"
+    },
+    "receipt_sha256": {
+      "第二阶段/sasrec/verification/2026-12-13/initial_vs_trained.json": "a782c52d19bc6627c764d0051da050ed8844474f48606cfc05ff89203761b014",
+      "第二阶段/sasrec/verification/2026-12-13/training_emb64_5epochs.json": "7fa44a87a40b07b6152e4a9f703a1877345043788118fc415ef02a4588817918",
+      "output/sasrec/2026-12-13-freq2-emb64/train/run.json": "7fa44a87a40b07b6152e4a9f703a1877345043788118fc415ef02a4588817918"
+    },
+    "checkpoint_sha256": {
+      "output/sasrec/2026-12-13-freq2-emb64/train/best.pt": "719a21253101268cbcc7d379d5eb13d549a14a775d1ad39612f4579be86cd7f0"
+    },
+    "frozen_input_root": "第二阶段/预处理数据/v2-week2-from-raw-20261207-01",
+    "frozen_input_sha256": {
+      "day5/training_positions.csv.gz": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+      "features/target_features.csv.gz": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+      "features/history_events.csv.gz": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+      "candidates/target_candidates.csv": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+      "candidates/candidate_sets.csv": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+      "library/special_tokens.json": "93c6ab7c9e7457fd513623ee59058cdb26603f70e9e0fa062d8c3354b65c14ec",
+      "day5/positions.csv.gz": "2f3dc794a7f0a4f26e6f01817a2641e1ceb8774bc283f7e8b7bd4803ac6d2b36",
+      "day5/users.csv": "1d9316080a3996a377a819397d7f41872d295255b53262791f7055a7af34a58d"
+    }
+  },
+  "coverage": {
+    "original_positions": 235846,
+    "scoreable_positions": 58524,
+    "fixed_users": 669,
+    "scoreable_users": 651,
+    "no_target_users": 17,
+    "users_with_original_targets": 652,
+    "position_coverage": 0.24814497595888843,
+    "user_coverage": 0.9730941704035875,
+    "test_days": 8,
+    "first_date": "2020-08-29",
+    "last_date": "2020-09-05",
+    "daily": {
+      "2020-08-29": {
+        "candidate_count": 7261,
+        "original_positions": 31414,
+        "scoreable_positions": 11949
+      },
+      "2020-08-30": {
+        "candidate_count": 7261,
+        "original_positions": 32485,
+        "scoreable_positions": 11520
+      },
+      "2020-08-31": {
+        "candidate_count": 7261,
+        "original_positions": 68217,
+        "scoreable_positions": 10692
+      },
+      "2020-09-01": {
+        "candidate_count": 7261,
+        "original_positions": 27337,
+        "scoreable_positions": 7803
+      },
+      "2020-09-02": {
+        "candidate_count": 7261,
+        "original_positions": 23952,
+        "scoreable_positions": 6263
+      },
+      "2020-09-03": {
+        "candidate_count": 7261,
+        "original_positions": 21349,
+        "scoreable_positions": 4806
+      },
+      "2020-09-04": {
+        "candidate_count": 7261,
+        "original_positions": 16644,
+        "scoreable_positions": 3006
+      },
+      "2020-09-05": {
+        "candidate_count": 7261,
+        "original_positions": 14448,
+        "scoreable_positions": 2485
+      }
+    }
+  },
+  "history_group_summary": {
+    "zero": {
+      "original_positions": 0,
+      "scoreable_positions": 0,
+      "position_coverage": null,
+      "status": "0/0 不可计算"
+    },
+    "sparse": {
+      "original_positions": 0,
+      "scoreable_positions": 0,
+      "position_coverage": null,
+      "status": "0/0 不可计算"
+    },
+    "other": {
+      "original_positions": 235846,
+      "scoreable_positions": 58524,
+      "position_coverage": 0.24814497595888843,
+      "status": "可计算位置覆盖率"
+    },
+    "unknown": {
+      "original_positions": 0,
+      "scoreable_positions": 0,
+      "position_coverage": null,
+      "status": "0/0 不可计算"
+    }
+  },
+  "metrics_limitations": {
+    "position_coverage": {
+      "description": "58,524 / 235,846 = 24.8145%，排序结果仅代表可评分范围。"
+    },
+    "cold_start_sparse_history": {
+      "status": "不可计算",
+      "description": "zero 与 sparse 的原始位置和可评分位置均为 0，0/0 不可计算，不可填 0 分。本次测试无法验证冷启动或稀疏历史的泛化能力。"
+    },
+    "ctr": {
+      "status": "暂不可计算",
+      "reason": "缺少可匹配的逐次曝光与点击记录。"
+    }
+  },
+  "evaluations": {
+    "selected_baseline": {
+      "role": "selected_baseline",
+      "config": "B",
+      "epoch": 4,
+      "cumulative_adam_steps": 208896,
+      "checkpoint": "output/sasrec/2026-12-13-freq2-emb64/train/best.pt",
+      "recall_at_10": 0.014825068375086684,
+      "ndcg_at_10": 0.006661718248439444,
+      "positions_hit_at_10": 868,
+      "positions_hit_at_1": 98,
+      "users_with_hit_at_10": 349,
+      "history_groups": {
+        "target_equals_last_history": {
+          "positions": 1453,
+          "positions_hit_at_10": 201,
+          "positions_hit_at_1": 34,
+          "recall_at_10_contribution": 0.0032569195855251505,
+          "ndcg_at_10_contribution": 0.0018184537946066886,
+          "median_target_rank": 105.0
+        },
+        "target_in_earlier_history_2_to_10": {
+          "positions": 168,
+          "positions_hit_at_10": 21,
+          "positions_hit_at_1": 0,
+          "recall_at_10_contribution": 0.0004099018580348487,
+          "ndcg_at_10_contribution": 0.0001481092022415514,
+          "median_target_rank": 170.0
+        },
+        "target_not_in_recent_10_history": {
+          "positions": 56903,
+          "positions_hit_at_10": 646,
+          "positions_hit_at_1": 64,
+          "recall_at_10_contribution": 0.011158246931526684,
+          "ndcg_at_10_contribution": 0.004695155251591205,
+          "median_target_rank": 940.0
+        },
+        "target_in_recent_10_history": {
+          "positions": 1621,
+          "positions_hit_at_10": 222,
+          "positions_hit_at_1": 34,
+          "recall_at_10_contribution": 0.003666821443559999,
+          "ndcg_at_10_contribution": 0.0019665629968482405,
+          "median_target_rank": 112.0
+        }
+      },
+      "last_history_in_legal_candidates": {
+        "positions": 22539,
+        "mean_rank": 388.07041128710233,
+        "median_rank": 134.0,
+        "positions_hit_at_1": 365
+      },
+      "short_pool_positions": 0,
+      "official_metrics": {
+        "recall_at_10": 0.014825068375086684,
+        "ndcg_at_10": 0.006661718248439444,
+        "short_pool_positions": 0
+      },
+      "abs_recall_diff": 0.0,
+      "abs_ndcg_diff": 0.0
+    },
+    "initial_dim64_reference": {
+      "role": "reference_only_not_for_selection",
+      "config": "B",
+      "epoch": 0,
+      "initialization_seed": 20261209,
+      "state_sha256": "dac7e247b5fa9f7f766947b70e35674522e03cbe6bffc39638d8932d906d559f",
+      "recall_at_10": 0.020060915229836565,
+      "ndcg_at_10": 0.01957459255680128,
+      "positions_hit_at_10": 1474,
+      "positions_hit_at_1": 1388,
+      "users_with_hit_at_10": 213,
+      "history_groups": {
+        "target_equals_last_history": {
+          "positions": 1453,
+          "positions_hit_at_10": 1451,
+          "positions_hit_at_1": 1388,
+          "recall_at_10_contribution": 0.019746715709250108,
+          "ndcg_at_10_contribution": 0.01946808608411822,
+          "median_target_rank": 1.0
+        },
+        "target_in_earlier_history_2_to_10": {
+          "positions": 168,
+          "positions_hit_at_10": 0,
+          "positions_hit_at_1": 0,
+          "recall_at_10_contribution": 0.0,
+          "ndcg_at_10_contribution": 0.0,
+          "median_target_rank": 4902.0
+        },
+        "target_not_in_recent_10_history": {
+          "positions": 56903,
+          "positions_hit_at_10": 23,
+          "positions_hit_at_1": 0,
+          "recall_at_10_contribution": 0.00031419952058645755,
+          "ndcg_at_10_contribution": 0.00010650647268306156,
+          "median_target_rank": 3732.0
+        },
+        "target_in_recent_10_history": {
+          "positions": 1621,
+          "positions_hit_at_10": 1451,
+          "positions_hit_at_1": 1388,
+          "recall_at_10_contribution": 0.019746715709250108,
+          "ndcg_at_10_contribution": 0.01946808608411822,
+          "median_target_rank": 1.0
+        }
+      },
+      "last_history_in_legal_candidates": {
+        "positions": 22539,
+        "mean_rank": 1.112028040285727,
+        "median_rank": 1.0,
+        "positions_hit_at_1": 21822
+      },
+      "short_pool_positions": 0,
+      "official_metrics": {
+        "recall_at_10": 0.020060915229836565,
+        "ndcg_at_10": 0.01957459255680128,
+        "short_pool_positions": 0
+      },
+      "abs_recall_diff": 0.0,
+      "abs_ndcg_diff": 0.0
+    }
+  },
+  "recorded_at_beijing": "2026-12-13T16:35:40.238400+08:00"
+}

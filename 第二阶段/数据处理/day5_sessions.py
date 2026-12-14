@@ -1,4 +1,4 @@
-"""Pure original-session qualification; outside-window times never close a segment."""
+"""第二阶段数据处理模块的第五天完整会话判定环节。按精确时间重建原会话，核对窗口内的边界证据和代表步骤，登记会话资格及合格训练位置。"""
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation, localcontext
@@ -25,11 +25,13 @@ SOURCE_REASON_PREFIXES = ("TRACE_EXCLUDED:", "TRAINING_FILTER:")
 
 
 def _require(condition, message):
+    """检查条件 condition。不成立时以 message 为说明抛出 ValueError，成立时无返回值。"""
     if not condition:
         raise ValueError(message)
 
 
 def _time(value):
+    """将精确时间值 value 解析为有限 Decimal 并返回。格式无效或数值非有限时抛出 ValueError。"""
     try:
         result = Decimal(str(value))
     except (InvalidOperation, ValueError, TypeError) as error:
@@ -39,22 +41,26 @@ def _time(value):
 
 
 def _position(row):
+    """从轨迹行 row 的 data_row_1based 字段读取并返回从 1 起算的原始行号。"""
     value = int(row["data_row_1based"])
     _require(value > 0, "Source positions are one based")
     return value
 
 
 def _representative(row):
+    """从轨迹行 row 的 representative_position 字段读取并返回从 1 起算的代表行号。"""
     value = int(row["representative_position"])
     _require(value > 0, "Representative positions are one based")
     return value
 
 
 def _flag(value):
+    """判断标志 value 是否为布尔值 True 或可表示为字符串「1」，返回布尔值。"""
     return value is True or str(value) == "1"
 
 
 def _play_seconds(event):
+    """从历史事件行 event 读取播放时长。可用且为有限非负数时返回十进制秒数，否则返回 None。"""
     if not _flag(event.get("play_duration_usable", "0")):
         return None
     try:
@@ -65,17 +71,24 @@ def _play_seconds(event):
 
 
 def _partition(group):
+    """将固定用户组 group 规范为训练、验证或测试分区字符串，其中 val 映射为 validation。未知组名触发异常。"""
     value = "validation" if group == "val" else group
     _require(value in ("train", "validation", "test"), f"Unknown fixed user group: {group!r}")
     return value
 
 
 def _evidence_position(time_group):
+    """从同一时刻的记录组 time_group 中返回最小代表行号，用于定位该组的边界证据。"""
     # This same-time selection is only a locator, never event ordering.
     return min(time_group["representatives"])
 
 
 def _boundary(side, original_start, original_end, observed_start, observed_end, groups, in_window):
+    """检查窗口内可见会话片段在 side（LEFT 或 RIGHT）一侧的边界。
+
+    original_start、original_end 是原会话首尾在时间组序列 groups 中的索引。observed_start、observed_end 是窗口内首尾索引，均含端点。
+    in_window 用于判断相邻证据的时刻是否在本分区窗口内。返回边界状态、证据代表行号（缺失时为空串）及原因集合。
+    """
     left = side == "LEFT"
     edge = observed_start if left else observed_end
     neighbor = edge - 1 if left else edge + 1
@@ -94,6 +107,11 @@ def _boundary(side, original_start, original_end, observed_start, observed_end, 
 
 
 def _check_step(row, events, candidates, fates, partition, reasons):
+    """核对代表轨迹行 row 的保留状态、观看数据、候选合法性，以及训练分区中的过滤去向。
+
+    events、candidates、fates 分别按原始行号索引历史事件、候选结果和训练去向。partition 标识分区，发现的问题会加入 reasons 集合。
+    返回该步可用的播放时长（十进制秒），无法取得时返回 None。
+    """
     position = _position(row)
     play = None
     if not _flag(row.get("retained", "0")):
@@ -142,13 +160,12 @@ def _check_step(row, events, candidates, fates, partition, reasons):
 
 
 def assess_sessions(trace_rows, events, candidates, fates, group, t1, t2):
-    """Return (SESSION_COLUMNS rows, eligible train (session_id,position)).
+    """按相邻时间差严格大于 3600 秒切分单个用户的原会话，评估与所属分区窗口相交的每个片段。
 
-    One observed segment is emitted per intersecting original session.  The
-    representative count includes excluded representatives, but not aliases.
-    W is blank unless both ends, ordering and all representative play values
-    establish a complete total.  Valid zero totals and single-step sessions are
-    allowed; no new history-length or session-length eligibility rule is added.
+    trace_rows 是该用户的原始轨迹行。events、candidates、fates 分别按原位置索引历史事件、候选记录及训练去向。
+    group 为固定用户组，t1 和 t2 分别为训练与验证、验证与测试之间的时间切点。
+    返回会话行列表和合格训练步骤列表。会话行与 SESSION_COLUMNS 对齐，代表步数包含被排除的代表位置。合并到代表位置的行只计入原位置数。
+    两侧边界、顺序及播放时长均可确认时填写时长总和。每个合格训练步骤记为（会话编号，代表行号）。
     """
     if not trace_rows:
         return [], []

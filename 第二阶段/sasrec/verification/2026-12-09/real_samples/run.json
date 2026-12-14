@@ -1,0 +1,63 @@
+{
+  "started_at_beijing": "2026-12-09T12:04:31.270044+08:00",
+  "finished_at_beijing": "2026-12-09T12:04:36.607035+08:00",
+  "design": {
+    "path": "第一阶段/项目详细技术方案_2026-11-30.md",
+    "last_commit": "8e70a54097f5bf014ad450d60d12fa08063027b8"
+  },
+  "repository_head_at_start": "8e70a54097f5bf014ad450d60d12fa08063027b8",
+  "worktree_code_sha256": {
+    "第二阶段/sasrec/generate_samples.py": "d980f1db2fade88eff15b0dea86832beb1928bcb68c7052a7343c9d10dfb080d",
+    "第二阶段/sasrec/sample_inputs.py": "4f056bfd9c952da36c830eb9d240b9e39b0f6ee1d3fe69efcc72d2db230649e2",
+    "第二阶段/sasrec/sample_rules.py": "a3fbc9e0146a997fd7bc03344f03250b3658404c380bdf269b56c2df80cd36c7",
+    "第二阶段/数据处理/common.py": "b1aa8537b469b5f276cb73f0cf7463653714b1e4d54e484f90b220c1b4ee2b95"
+  },
+  "python_version": "3.13.13",
+  "input_root": "D:\\ljx\\unsw\\Bytedance\\第二阶段\\预处理数据\\v2-week2-from-raw-20261207-01",
+  "inputs": {
+    "day5/training_positions.csv.gz": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/day5/training_positions.csv.gz",
+      "sha256": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+      "size_bytes": 5774529,
+      "mtime_ns": 1796626632705422100
+    },
+    "features/target_features.csv.gz": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/features/target_features.csv.gz",
+      "sha256": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+      "size_bytes": 2485704263,
+      "mtime_ns": 1796626213075788500
+    },
+    "features/history_events.csv.gz": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/features/history_events.csv.gz",
+      "sha256": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+      "size_bytes": 551412277,
+      "mtime_ns": 1796626213076791500
+    },
+    "candidates/target_candidates.csv": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/candidates/target_candidates.csv",
+      "sha256": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+      "size_bytes": 1384590224,
+      "mtime_ns": 1796624950858068800
+    },
+    "candidates/candidate_sets.csv": {
+      "path": "D:/ljx/unsw/Bytedance/第二阶段/预处理数据/v2-week2-from-raw-20261207-01/candidates/candidate_sets.csv",
+      "sha256": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+      "size_bytes": 3550988,
+      "mtime_ns": 1796624950858068800
+    }
+  },
+  "seed": 20261209,
+  "positions": [
+    "F1/7",
+    "F1/11",
+    "F1/1426",
+    "F1/8642"
+  ],
+  "processed_training_positions": 4,
+  "sample_count": 4,
+  "skipped_no_contrast": 0,
+  "output_sha256": {
+    "samples.jsonl": "22dc5d994592b5613ac66519eed7f1439d90da959e4ab6cde44e70732917389c",
+    "skipped.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

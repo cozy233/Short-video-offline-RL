@@ -1,4 +1,4 @@
-"""Apply the approved v2 rules to the immutable, audited Q1 interaction table."""
+"""第二阶段数据处理的质量清洗环节，按 v2 规则合并、排除交互，记录每个原始位置的去向。"""
 
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ BUFFER_SIZE = 1024 * 1024
 
 
 def _indices(header: list[str]) -> dict[str, int]:
+    """核对 Q1 质量表的表头 header，返回列名到从零开始的列下标的映射。"""
     required = set(TRACE_FIELDS[:8]) | set(RAW_FIELDS) | {
         "play_duration_usable", "video_duration_usable", "watch_ratio_usable",
         "daily_length_status", "daily_content_length_ms",
@@ -54,13 +55,17 @@ def _indices(header: list[str]) -> dict[str, int]:
 
 
 def _position(row: list[str], columns: dict[str, int]) -> str:
+    """用列名到下标的映射 columns 读取质量表记录 row，返回从 1 开始的原始数据行号字符串。"""
     return row[columns["data_row_1based"]]
 
 
 def _feedback_signature(
     row: list[str], columns: dict[str, int]
 ) -> tuple[Decimal | str, Decimal | str]:
-    """Numerically equivalent usable feedback does not cause a conflict."""
+    """按列索引 columns 从记录 row 提取播放时长和观看比例，依次返回这两个反馈值。
+
+    可用字段转为 Decimal，以便数值相等的不同写法可以匹配；其余字段保留原文。
+    """
     play_duration = row[columns["play_duration"]]
     watch_ratio = row[columns["watch_ratio"]]
     return (
@@ -71,10 +76,12 @@ def _feedback_signature(
 
 @lru_cache(maxsize=256)
 def _day_from_offset(day_offset: int) -> str:
+    """将相对 1970-01-01 的整数天数 day_offset 换算为日期，返回 YYYY-MM-DD 字符串。"""
     return date.fromordinal(EPOCH_ORDINAL + day_offset).isoformat()
 
 
 def _recommendation_date(timestamp: Decimal) -> str:
+    """按北京时间划分推荐日，将以秒为单位的 Unix 时间戳 timestamp 转为 YYYY-MM-DD。"""
     # Floor first so fractional seconds on either side of midnight stay exact.
     day_offset = (floor(timestamp) + BEIJING_OFFSET_SECONDS) // SECONDS_PER_DAY
     return _day_from_offset(day_offset)
@@ -82,6 +89,7 @@ def _recommendation_date(timestamp: Decimal) -> str:
 
 @lru_cache(maxsize=50_000)
 def _seconds(milliseconds: str) -> str:
+    """将毫秒数值字符串 milliseconds 换算为秒，返回十进制字符串。"""
     value = Decimal(milliseconds)
     with localcontext() as context:
         context.prec = max(context.prec, len(value.as_tuple().digits))
@@ -89,6 +97,11 @@ def _seconds(milliseconds: str) -> str:
 
 
 def _quality_additions(row: list[str], columns: dict[str, int], day: str) -> tuple[str, ...]:
+    """按列索引 columns 读取质量表记录 row，为推荐日 day 生成五个追加字段。
+
+    依次返回推荐日、播放秒数、视频秒数、当日内容长度秒数和长度可用标记。
+    播放或视频时长不可用时相应值为空，内容长度不可用时其数值与标记均为 "0"。
+    """
     play_seconds = (
         _seconds(row[columns["play_duration"]])
         if row[columns["play_duration_usable"]] == "1"
@@ -112,7 +125,11 @@ def _quality_additions(row: list[str], columns: dict[str, int], day: str) -> tup
 def _merge(
     rows: list[list[str]],
 ) -> tuple[list[int], list[str], list[int], list[int]]:
-    """Two independent passes preserve why every original position was merged."""
+    """将同一用户按原位置排列的 rows 先按八个原始字段合并，再合并仅日期不同的记录。
+
+    依次返回每行的最终代表下标、每行的合并原因、第一轮留下的下标和第二轮留下的下标。
+    所有下标均相对于 rows，从零开始。
+    """
     first_by_all_fields: dict[tuple[str, ...], int] = {}
     first_by_non_date_fields: dict[tuple[str, ...], int] = {}
     exact_representative: list[int] = []
@@ -145,7 +162,11 @@ def _merge(
 def _ordered_exclusions(
     rows: list[list[str]], representatives: list[int], columns: dict[str, int]
 ) -> tuple[dict[int, Decimal], dict[int, str], Counter]:
-    """Assess the two exclusion rules over the same postmerge population."""
+    """检查同一用户在同一时刻的反馈冲突和多视频记录。
+
+    rows 是该用户的原始记录，representatives 是两轮合并后留下的行下标，columns 是列索引。
+    依次返回代表行下标到精确时间戳的映射、被排除下标到原因的映射，以及各规则命中的组数。
+    """
     timestamp_column = columns["timestamp_exact"]
     video_column = columns["video_id_normalized"]
     timestamps: dict[int, Decimal] = {}
@@ -190,7 +211,10 @@ def _ordered_exclusions(
 
 
 def run(config: dict, folder: Path) -> dict:
-    """Write the retained representatives and original-position trace ledgers."""
+    """读取 config 指定的 Q1 质量表，在 folder 中写入保留记录、逐原位置追溯表和合并映射。
+
+    返回各阶段的用户、视频和记录数，以及合并与排除原因计数、输出字段和追溯口径。
+    """
     input_entry = config["inputs"]["quality_v1"]
     source = ROOT / Path(input_entry["path"])
     folder = Path(folder)
@@ -222,6 +246,7 @@ def run(config: dict, folder: Path) -> dict:
         timestamp_column = columns["timestamp_exact"]
 
         def writer(filename: str):
+            """在本次输出目录中新建名为 filename 的文件，返回由当前上下文管理文件句柄的 CSV 写入器。"""
             stream = stack.enter_context(
                 (folder / filename).open("x", encoding="utf-8", newline="", buffering=BUFFER_SIZE)
             )

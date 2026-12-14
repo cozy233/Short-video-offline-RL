@@ -1,0 +1,69 @@
+{
+  "prepared_on": "2026-12-13",
+  "repository_head_at_preparation": "3ab4d2be802100b28d11ecb8f1b58989b16f01ee",
+  "data": {
+    "version": "v2-week2-from-raw-20261207-01",
+    "root": "第二阶段/预处理数据/v2-week2-from-raw-20261207-01",
+    "min_training_video_frequency": 2,
+    "frozen_input_sha256": {
+      "day5/training_positions.csv.gz": "adf0759d0f9d8079c5066d3eeb0c8c3f4a42cb6d1984991cca1e00b9197bbbaa",
+      "features/target_features.csv.gz": "5c6cd33f8eacc4e24a271c0465837fd1ead53f6cb3ac08bf4b0b720df0a9318d",
+      "features/history_events.csv.gz": "d32e49962a2897a02fdd774f9fd775df17ababcdce24180d6804563d21dc7a1c",
+      "candidates/target_candidates.csv": "34d9ee0621539f40843ca5cc01d2c8452e7074c51cb67a6ff9053e237b15308c",
+      "candidates/candidate_sets.csv": "153bccdff71ceb73288168a1c7b417c4dd1df14d326b99ceac3ca0bb1abee825",
+      "library/special_tokens.json": "93c6ab7c9e7457fd513623ee59058cdb26603f70e9e0fa062d8c3354b65c14ec",
+      "day5/positions.csv.gz": "2f3dc794a7f0a4f26e6f01817a2641e1ceb8774bc283f7e8b7bd4803ac6d2b36",
+      "day5/users.csv": "1d9316080a3996a377a819397d7f41872d295255b53262791f7055a7af34a58d"
+    }
+  },
+  "model_input": "推荐前最近 10 条观看记录的视频 ID，按既有查询索引编码。",
+  "model_config": {
+    "query_count": 7263,
+    "max_len": 10,
+    "embedding_dim": 64,
+    "num_layers": 1,
+    "num_heads": 2,
+    "ffn_dim": 64,
+    "dropout": 0.0
+  },
+  "training": {
+    "optimizer": {
+      "name": "Adam",
+      "learning_rate": 0.001,
+      "betas": [0.9, 0.999],
+      "eps": 1e-8,
+      "weight_decay": 0
+    },
+    "loss": "BCEWithLogitsLoss",
+    "batch_size": 32,
+    "sampling_seed": 20261209,
+    "initialization_seed": 20261209,
+    "epochs": 5,
+    "validate_every_epochs": 1,
+    "epoch_scope": "完整遍历一次全量生成的有效训练样本。"
+  },
+  "validation": {
+    "partition": "validation",
+    "scoreable": 1,
+    "ranking": "对每个可评分位置的全部合法候选打分。候选不足 10 个时取全部并记录，同分按固定动作索引处理。",
+    "select_checkpoint_by": "NDCG@10",
+    "aggregation": "在共同可评分的验证位置上先按用户各自求平均，再对有可评分位置的用户等权平均，取指标最高的检查点。",
+    "also_report": ["Recall@10", "验证覆盖情况", "训练稳定性"]
+  },
+  "device": {
+    "sample_generation": "cpu",
+    "training_and_validation": "cuda",
+    "conda_env_for_gpu": "9517_fuxian",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "pytorch": "2.7.1+cu128",
+    "cuda": "12.8"
+  },
+  "conditional_followups": {
+    "epochs": "若第 3 轮验证用户等权 NDCG@10 仍改善且时间允许，可继续到总计 5 轮。",
+    "learning_rate": "若训练损失持续大幅震荡，下一次仅将学习率改为 0.0005。",
+    "embedding_dim": "若训练稳定但验证表现停滞，再单独比较 32 维与 64 维。",
+    "min_training_video_frequency": "取得 ≥2 次基线验证结果后，再进行 ≥1 次的入库门槛对照。"
+  },
+  "tuning_note": "相对 baseline_ge2_config.json 仅将 embedding_dim 从 32 改为 64，训练 5 轮。",
+  "run_record_note": "正式入口补齐后，在该次运行记录中登记实际开跑时间、代码提交号、所用脚本与配置的 SHA-256、实际输入（含全量监督样本）的路径与 SHA-256，以及实际环境、PyTorch、CUDA、模型设备和显卡型号。"
+}

@@ -1,5 +1,5 @@
 # Computational helpers migrated from the local archive; historical CLI omitted.
-"""第3天第3步：原22列及全部原位置保留，按依据追加质量标记；不推定重复事件。"""
+"""第二阶段数据处理模块的质量标记环节（第 3 天第 3 步）。保留原 22 列及全部原位置，追加时长、观看比、时间、重复线索和日表长度核查字段。"""
 from __future__ import annotations
 import csv
 import hashlib
@@ -54,14 +54,19 @@ IMPACT_DEFINITIONS = {
 }
 
 def require(condition, message):
+ """检查条件 condition，成立时返回 None，失败时以 message 为错误说明抛出 ValueError。"""
  if not condition: raise ValueError(message)
 
-def missing(text): return text.strip().casefold() in NULL_TOKENS
+def missing(text):
+ """检查文本 text 去除首尾空白并折叠大小写后是否属于约定的缺失标记，返回布尔值。"""
+ return text.strip().casefold() in NULL_TOKENS
 
 def normalize_id(text):
+ """从文本 text 返回去前导零的非负 ASCII 整数 ID（零保留为 '0'），格式不符时返回 None。"""
  return (text.lstrip('0') or '0') if re.fullmatch(r'[0-9]+',text) is not None else None
 
 def numeric(text, *, positive=False):
+ """解析数值字段文本 text，返回 Decimal 值与质量状态。positive 为真时零也标为无效，有限负数和无效零保留原数值，缺失、不可解析或非有限时数值为 None。"""
  if missing(text): return None,'missing'
  try: value=Decimal(text.strip())
  except (InvalidOperation,ValueError): return None,'unparseable'
@@ -71,12 +76,14 @@ def numeric(text, *, positive=False):
  return value,'valid'
 
 def finite_timestamp(text):
+ """解析时间戳文本 text，返回有限 Decimal 秒数，缺失、解析失败或非有限时返回 None。"""
  if missing(text): return None
  try: value=Decimal(text.strip())
  except (InvalidOperation,ValueError): return None
  return value if value.is_finite() else None
 
 def parse_time(text):
+ """解析 ISO 格式时间文本 text，无时区时按北京时间解释，有时区时转为北京时间。返回带时区的 datetime 和状态，缺失或不可解析时值为 None。"""
  if missing(text): return None,'missing'
  try:
   value=datetime.fromisoformat(text.strip())
@@ -84,44 +91,61 @@ def parse_time(text):
  except (ValueError,OverflowError): return None,'unparseable'
 
 def parse_date(text):
+ """将文本 text 按八位 YYYYMMDD 解析，返回日历日期及状态，缺失或日期无效时值为 None。"""
  if missing(text): return None,'missing'
  if re.fullmatch(r'[0-9]{8}',text) is None: return None,'unparseable'
  try: return datetime.strptime(text,'%Y%m%d').date(),'valid'
  except ValueError: return None,'unparseable'
 
 def time_seconds(value):
+ """将带时区的日期时间 value 转为自 Unix 纪元起的 Decimal 秒数，保留微秒部分。"""
  delta=value.astimezone(timezone.utc)-EPOCH
  return Decimal(delta.days*86400+delta.seconds)+Decimal(delta.microseconds)/Decimal(1000000)
 
-def signature(stat): return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns
+def signature(stat):
+ """从文件状态 stat 提取设备号、inode、字节数及纳秒修改时间，按此顺序返回元组以核对文件是否变化。"""
+ return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns
 
 class HashingRaw(io.RawIOBase):
- def __init__(self,raw): self.raw,self.digest,self.byte_count=raw,hashlib.sha256(),0
- def readable(self): return True
+ """包装二进制输入流，在读取数据的同时累计已读字节数和 SHA-256 摘要。"""
+ def __init__(self,raw):
+  """以可读二进制流 raw 初始化读取器，将摘要和已读字节数置为初始状态，返回 None。"""
+  self.raw,self.digest,self.byte_count=raw,hashlib.sha256(),0
+ def readable(self):
+  """返回 True，表示该包装流支持读取。"""
+  return True
  def readinto(self,target):
+  """从底层流向可写缓冲区 target 读取数据，更新实际已读字节的摘要与计数，返回底层流报告的读取长度。"""
   size=self.raw.readinto(target)
   if size: self.digest.update(memoryview(target)[:size]);self.byte_count+=size
   return size
 
 class HashingTextWriter:
- def __init__(self,raw): self.raw,self.digest,self.byte_count=raw,hashlib.sha256(),0
+ """将文本编码后写入二进制流，同时记录写入字节的 SHA-256 摘要和总数。"""
+ def __init__(self,raw):
+  """以可写二进制流 raw 初始化写入器，将摘要和写入字节数置为初始状态，返回 None。"""
+  self.raw,self.digest,self.byte_count=raw,hashlib.sha256(),0
  def write(self,text):
+  """将字符串 text 编为 UTF-8 并完整写入底层流，更新字节摘要和计数，返回写入的字符数。"""
   value=text.encode('utf-8')
   if self.raw.write(value)!=len(value): raise OSError('Incomplete CSV output write')
   self.digest.update(value);self.byte_count+=len(value)
   return len(text)
 
 def fingerprint(path):
+ """计算 path 指定文件的 SHA-256 并核对读取前后状态，返回绝对路径、摘要、字节数和纳秒修改时间。"""
  path=Path(path).resolve();before=path.stat()
  with path.open('rb') as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
  after=path.stat();require(signature(before)==signature(after),f'File changed during hashing: {path}')
  return {'path':str(path),'sha256':digest,'size_bytes':before.st_size,'mtime_ns':str(before.st_mtime_ns)}
 
 def write_json(path,value):
+ """将可序列化的 value 写入 path 指定的新 UTF-8 JSON 文件，成功时返回 None。"""
  with Path(path).open('x',encoding='utf-8',newline='\n') as stream:
   json.dump(value,stream,ensure_ascii=False,indent=2);stream.write('\n')
 
 def schema_document():
+ """返回质量标记字段的说明字典，包含原列和新增列、状态值、判定规则、原因代码及其影响范围。"""
  return {
   'source_columns_unchanged':SOURCE_COLUMNS,'added_columns':ADDED_COLUMNS,
   'numeric_status':{'valid':'符合该字段自身数值规则，不代表推荐时已知或整行可用。','missing':'既定空白/NA类缺失，含NaN文本。','unparseable':'不能解析的非缺失数值。','nonfinite':'非有限值。','negative':'负值。','invalid_zero':'仅视频长度0不满足严格为正。'},
@@ -147,6 +171,7 @@ def schema_document():
  }
 
 def load_daily_lengths(path):
+ """读取 path 指定的视频日表，返回规范视频 ID 到各有效正时长集合的映射，以及含文件指纹和时长状态统计的字典。"""
  path=Path(path).resolve();before=path.stat();lengths,states=defaultdict(set),Counter()
  with path.open('rb') as raw:
   hashed=HashingRaw(raw)
@@ -165,6 +190,7 @@ def load_daily_lengths(path):
  return dict(lengths),{'path':str(path),'sha256':digest,'size_bytes':byte_count,'records':records,'mtime_ns_before':str(before.st_mtime_ns),'mtime_ns_after':str(after.st_mtime_ns),'length_status_counts':dict(states),'videos':len(lengths),'videos_without_valid_positive_length':sum(not v for v in lengths.values()),'videos_with_multiple_valid_positive_lengths':sum(len(v)>1 for v in lengths.values())}
 
 def prepare_user_block(block):
+ """从同一用户的连续输入行 block 构造重复候选键，返回预处理记录列表、各键计数、首行号、跨日期线索对应的日期集合和候选组汇总。"""
  counts={k:Counter() for k in ('full','uvt','ut','cross')};first={k:{} for k in counts};dates,prepared=defaultdict(set),[]
  for row in block:
   user,video,ts=normalize_id(row[0]),normalize_id(row[1]),finite_timestamp(row[6])
@@ -180,6 +206,10 @@ def prepare_user_block(block):
  return prepared,counts,first,dates,summaries
 
 def annotate_prepared(item,counts,first,dates,daily_lengths,date_cache):
+ """为预处理记录 item 生成质量字段。counts 和 first 分别存各类候选键的计数和首行号，dates 存跨日期比较键对应的日期集合。
+
+ daily_lengths 提供各视频的日表有效正时长集合，date_cache 缓存并复用原始日期文本的解析结果。返回按输出列顺序排列的新增值列表及本行的复核原因代码列表。
+ """
  row,user,video,ts,keys=item
  pd,ps=numeric(row[2]);vd,vs=numeric(row[3],positive=True);wr,ws=numeric(row[7]);dt,tstatus=parse_time(row[4])
  if row[5] not in date_cache: date_cache[row[5]]=parse_date(row[5])
@@ -222,7 +252,10 @@ def annotate_prepared(item,counts,first,dates,daily_lengths,date_cache):
  return added,reasons
 
 def process_csv(source,daily_source,output_dir,*,progress_every=2000000):
- """Fixture-friendly processor: no Git, upstream evidence or snapshot dependencies."""
+ """读取分组后的主交互 CSV 路径 source 和视频日表路径 daily_source，按连续用户块标记质量，保留所有原位置。
+
+ 在新目录 output_dir 写入完整记录、字段说明及仅含表头的确认重复映射。progress_every 是打印进度的记录间隔（0 关闭）。返回输入输出指纹、质量计数、重复线索汇总与核查结果。
+ """
  source,daily_source,output_dir=(Path(p).resolve() for p in (source,daily_source,output_dir))
  require(source!=daily_source and output_dir not in (source,daily_source),'Distinct paths required')
  if output_dir.exists(): raise FileExistsError('Refusing to overwrite output directory')
@@ -239,6 +272,7 @@ def process_csv(source,daily_source,output_dir,*,progress_every=2000000):
   with source.open('rb') as raw,paths['main'].open('xb',buffering=1048576) as out:
    hashed,written=HashingRaw(raw),HashingTextWriter(out);writer=csv.writer(written,lineterminator='\n');writer.writerow(SOURCE_COLUMNS+ADDED_COLUMNS)
    def flush(block):
+    """按原顺序为同一用户的连续记录 block 写出质量字段，并累计字段状态、原因和候选组计数，返回 None。"""
     nonlocal max_block
     if not block: return
     max_block=max(max_block,len(block));prepared,counts,first,dates,summaries=prepare_user_block(block)

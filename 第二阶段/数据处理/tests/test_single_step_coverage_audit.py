@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from single_step_coverage_audit import (BASELINE, EVENTS, FATES, SESSION, TRACE, decisions, group_trace,
-                                        load_pools, right_boundary)
+                                        candidate_sets_record, load_pools, right_boundary)
 from day5_completion import UserStream, declared_output, projected_rows
 from common import load_json
 
@@ -103,7 +103,7 @@ class TrialCases(unittest.TestCase):
                 while stream.current is not None and stream.current[0] != "4":
                     stream.take(stream.current[0])
                 samples.append(stream.take("4"))
-            pools = load_pools(stack, manifest["inputs"]["candidate_sets"]["path"])
+            pools = load_pools(stack, candidate_sets_record(manifest)["path"])
             sessions = projected_rows(stack, declared_output(manifest, "sessions.csv.gz")["path"], SESSION)
             frozen = next(r for r in sessions if r["user_id_normalized"] == "4" and r["session_id"] == "45")
             self.assertEqual(frozen["eligible"], "0")

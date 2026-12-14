@@ -1,4 +1,4 @@
-"""Reconcile original targets and aggregate overlapping candidate/upstream reasons."""
+"""第二阶段数据处理模块的候选覆盖统计环节。逐行核对原目标登记与候选结果，按分区统计覆盖位置，以及候选和上游原因的重叠情况。"""
 from __future__ import annotations
 import argparse
 from collections import Counter
@@ -34,6 +34,7 @@ METRICS = ("original_positions", "covered_positions", "candidate_determinable_po
 
 
 def codes(value, label):
+    """解码字段 label 的 JSON 文本 value，校验每个原因都是非空字符串，返回去重并排序的原因元组。"""
     try:
         result = json.loads(value)
     except (TypeError, ValueError) as error:
@@ -43,7 +44,10 @@ def codes(value, label):
 
 
 def classify(row):
-    """Do not confuse pool/target determinability with final sequence qualification."""
+    """从单个原目标的候选结果行 row 判定候选覆盖状态，并校验该位置记录的原因。
+
+    返回字典，给出候选池状态、候选池与目标合法性是否可判定、覆盖状态、已知顺序问题，以及候选原因、上游原因和二者并集。
+    """
     status, count, legal = row["timestamp_status"], row["candidate_count"], row["target_legal"]
     require(status in TIMESTAMP_STATUSES and legal in ("0", "1", ""), "未知时间/合法状态")
     require(row["target_in_library"] in ("0", "1", ""), "库内标记非法")
@@ -84,6 +88,12 @@ def classify(row):
 
 
 def build(targets_path, candidate_path, output_folder, expected=None):
+    """逐行对齐原目标与候选结果，按训练、验证和测试分区统计原位置覆盖率。
+
+    targets_path 是原目标登记 CSV 路径，candidate_path 是逐位置候选 CSV 路径。
+    output_folder 是接收逐位置判定、原因统计及汇总文件的已有目录。若提供 expected，则按分区核对预期原目标数。
+    返回汇总字典，其中每个分区的覆盖率分母均为该分区全部原目标位置数。
+    """
     output = Path(output_folder)
     filenames = ("position_assessment.csv", "coverage_summary.csv", "reason_counts.csv", "reason_combinations.csv", "reason_pairs.csv", "summary.json")
     require(output.is_dir() and not any((output / f).exists() for f in filenames), "输出已存在，拒绝覆盖")
@@ -166,6 +176,7 @@ def build(targets_path, candidate_path, output_folder, expected=None):
 
 
 def main():
+    """读取命令行的运行编号，核验上游文件指纹并运行边界测试，再生成候选覆盖统计和运行记录。无返回值。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     args = parser.parse_args()

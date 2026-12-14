@@ -1,4 +1,4 @@
-"""Columns shared by the preprocessing stages."""
+"""第二阶段数据处理的公共表结构，定义原始交互、质量表、追溯表、历史表和训练筛选去向表的列顺序及分区名。"""
 RAW_COLUMNS = (
     "user_id", "video_id", "play_duration", "video_duration",
     "time", "date", "timestamp", "watch_ratio",

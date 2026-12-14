@@ -6,3 +6,7 @@ __pycache__/
 /week2-result*/
 /第二阶段/raw/
 /dataset/
+/output/
+/tmp/
+*.pt
+*.pth

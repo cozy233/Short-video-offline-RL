@@ -1,1 +1,1 @@
-"""Raw CSV processors with explicit input and output paths."""
+"""第二阶段数据处理模块的原始 CSV 处理包，包含身份时间核查、固定分组与目标归属、原目标登记和质量标记处理。"""

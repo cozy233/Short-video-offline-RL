@@ -1,8 +1,4 @@
-"""Original-position ranking eligibility and fixed-user history coverage.
-
-This module evaluates data eligibility only. It never computes model scores,
-fits thresholds, removes original positions or changes frozen user membership.
-"""
+"""第二阶段数据处理模块的第五天排序资格统计环节。按原目标位置检查评分所需的数据条件，在固定用户和历史分组中统计覆盖率。"""
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 import json
@@ -25,12 +21,13 @@ DIGITS = re.compile(r"[0-9]+\Z")
 
 
 def integer(value):
-    """Return a nonnegative integer, or None; missing is never zero."""
+    """将输入值 value 的十进制非负整数字串解析为整数。缺失、空白或格式不符时返回 None。"""
     text = str(value).strip() if value is not None else ""
     return int(text) if DIGITS.fullmatch(text) else None
 
 
 def finite_time(value):
+    """检查时间值 value 能否按十进制数解析且为有限值，返回布尔值。"""
     try:
         return Decimal(str(value)).is_finite()
     except (InvalidOperation, ValueError, TypeError):
@@ -38,6 +35,10 @@ def finite_time(value):
 
 
 def history_group(h, status, h_sparse):
+    """根据已登记的历史计数 h、可用状态 status 和冻结的稀疏上限 h_sparse 返回分组名。
+
+    计数为零时返回 zero，正数且不超过上限时为 sparse，超过上限时为 other，计数或状态无法确认时为 unknown。
+    """
     threshold = integer(h_sparse)
     if threshold is None or threshold < 1:
         raise ValueError("h_sparse must be a positive frozen integer")
@@ -48,11 +49,10 @@ def history_group(h, status, h_sparse):
 
 
 def assess_target(trace, feature, candidate, h_sparse):
-    """Assess one original target; aliases stay registered and are unscoreable.
+    """判定单个原目标位置能否进行候选排序评分。
 
-    Missingness masks, zero history, out-of-library history and incomplete
-    sessions do not by themselves disqualify a target. Reasons are sorted,
-    unique and pipe-separated.
+    trace 是原位置的身份及清洗去向记录，feature 提供历史与序列特征，candidate 是此位置的候选判定，h_sparse 为冻结的稀疏历史上限。
+    返回与 POSITION_COLUMNS 对齐的元组，含历史分组、候选合法标志、可评分标志及排序去重后用竖线连接的原因。被合并的位置保留登记且标为不可评分。
     """
     reasons = set()
     for key in ("source_id", "data_row_1based", "user_id_normalized", "video_id_normalized",
@@ -128,17 +128,15 @@ def assess_target(trace, feature, candidate, h_sparse):
 
 
 def ratio(numerator, denominator):
+    """用计数 numerator 作分子、denominator 作分母，返回含两者和比值的字典。分母为零时比值为 None。"""
     return {"numerator": numerator, "denominator": denominator,
             "ratio": numerator / denominator if denominator else None}
 
 
 class Coverage:
-    """Keep every fixed user, accumulating only O(users) counts in memory.
-
-    add() accepts an assessment tuple or dictionary. Position numbers must
-    increase per user to reject duplicates without retaining all position keys.
-    """
+    """按固定用户累加原目标、候选合法和可评分位置数，并按历史分组汇总。每个用户保留最近一次登记的位置以校验行号递增。"""
     def __init__(self, fixed_users=None):
+        """初始化用户计数和最近位置。fixed_users 若提供，为含用户 ID 和固定分区的登记行序列。无返回值。"""
         self.users = {}
         self._last_position = {}
         if fixed_users is not None:
@@ -146,6 +144,7 @@ class Coverage:
                 self.register_user(row)
 
     def register(self, user_id, partition):
+        """把固定用户 ID user_id 登记到分区 partition，并建立空计数。身份、分区非法或用户重复时抛出异常。无返回值。"""
         identity = str(user_id)
         if integer(identity) is None or partition not in PARTITIONS:
             raise ValueError("Invalid fixed user identity or partition")
@@ -154,9 +153,14 @@ class Coverage:
         self.users[identity] = {"partition": partition, "counts": Counter()}
 
     def register_user(self, row):
+        """从登记行 row 读取规范用户 ID 和固定组或分区，登记用户并初始化计数。无返回值。"""
         self.register(row["user_id_normalized"], row.get("fixed_user_group", row.get("partition")))
 
     def add(self, position):
+        """核对原目标判定 position 的归属、行号顺序及标志后，更新该用户的总计数和对应历史分组计数。
+
+        position 可为字段字典或与 POSITION_COLUMNS 同序的元组。无返回值。
+        """
         if not isinstance(position, dict):
             if len(position) != len(POSITION_COLUMNS):
                 raise ValueError("Position tuple has wrong column count")
@@ -185,11 +189,13 @@ class Coverage:
         counts[group + "_scoreable"] += scoreable
 
     def user_rows(self):
+        """按用户 ID 数值升序逐个产出与 USER_COLUMNS 对齐的元组，包括分区、总计数和各历史组计数。固定登记中的无目标用户也会产出。"""
         for user, registered in sorted(self.users.items(), key=lambda item: int(item[0])):
             counts = registered["counts"]
             yield (user, registered["partition"], *(counts[column] for column in USER_COLUMNS[2:]))
 
     def summary(self):
+        """返回按分区汇总的原目标位置和固定用户覆盖统计，含分子、分母、比值及各历史组的统计。同一用户可出现在多个历史组。"""
         partitions = {}
         for partition in PARTITIONS:
             rows = [row for row in self.users.values() if row["partition"] == partition]

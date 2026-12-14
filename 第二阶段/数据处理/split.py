@@ -1,4 +1,4 @@
-"""Validate and reuse the fixed splits."""
+"""第二阶段数据处理的分区核验环节，核对固定用户分组、无目标用户登记和时间切点，沿用原目标分母。"""
 from collections import Counter
 from contextlib import ExitStack
 import hashlib
@@ -8,6 +8,10 @@ from schema import PARTITIONS
 
 
 def run(config, folder):
+    """核对 config 中的登记文件、审计记录和时间切点，返回各分区的固定用户数、原目标记录数及无目标用户数。
+
+    folder 是阶段接口统一传入的运行目录，本阶段直接读取配置列出的输入文件。
+    """
     paths = {key: ROOT / config["inputs"][key]["path"]
              for key in ("fixed_users", "no_target_users", "registry_audit")}
     groups = {}

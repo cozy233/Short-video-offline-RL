@@ -1,4 +1,4 @@
-"""Run or resume the verified preprocessing stages under a unique run ID."""
+"""第二阶段数据处理的命令行入口，支持从原始 CSV 重建数据，或按运行编号执行、校验和续跑处理阶段。"""
 import argparse
 import importlib
 from pathlib import Path
@@ -21,11 +21,13 @@ INPUTS = {
 
 
 def git(*args):
+    """在项目根目录调用 Git，args 依次给出子命令及其参数，返回去除首尾空白的标准输出文本。"""
     return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=ROOT,
                                    encoding="utf-8", stderr=subprocess.DEVNULL).strip()
 
 
 def git_provenance():
+    """返回项目仓库的 HEAD 提交号和工作区短状态；仓库根目录不匹配或 Git 命令不可用时两项均为 None。"""
     try:
         root = Path(git("rev-parse", "--show-toplevel")).resolve()
         if root != ROOT:
@@ -37,6 +39,7 @@ def git_provenance():
 
 
 def validated_input(config, key):
+    """按输入键 key 查找 config 中声明的文件，核验 SHA-256 后返回路径、摘要、大小及修改时间。"""
     declared = config["inputs"][key]
     path = ROOT / declared["path"]
     require(path.is_file(), f"缺少输入 {key}: {path}。输入清单见 README.md")
@@ -46,6 +49,11 @@ def validated_input(config, key):
 
 
 def snapshot(config_path, config, folder, code_names):
+    """为运行目录 folder 建立清单，并保存本次使用的配置、规则和代码副本。
+
+    config_path 是配置文件路径，config 是已解析的配置，code_names 列出相对脚本目录的源码路径。
+    核对配置中的规则版本和训练参数后，返回已写入 run.json 的清单字典。
+    """
     rule = validated_input(config, "rule")
     declaration = load_json(rule["path"])
     expected = declaration["training_parameters"]
@@ -71,6 +79,7 @@ def snapshot(config_path, config, folder, code_names):
 
 
 def verify_manifest(folder, config_path):
+    """读取运行目录 folder 的清单，按其中的摘要核验配置文件 config_path、规则和代码，返回清单字典。"""
     base = load_json(folder / "run.json")
     require(fingerprint(config_path)["sha256"] == base["config"]["sha256"], "运行配置已变化")
     for item in [base["rule"], *base["code"]]:
@@ -80,6 +89,11 @@ def verify_manifest(folder, config_path):
 
 
 def stage_run(name, config, folder, base, previous):
+    """执行阶段 name，记录输入、产物和阶段结果，并返回新阶段记录文件的指纹。
+
+    config 是传给该阶段的配置，folder 是运行目录，base 是本次运行清单，
+    previous 按阶段名保存已完成的前序记录指纹。
+    """
     path = folder / f"{name}.stage.json"
     require(not path.exists(), f"阶段已完成，拒绝覆盖: {path}")
     inputs = {key: validated_input(config, key) for key in INPUTS[name]}
@@ -109,6 +123,11 @@ def stage_run(name, config, folder, base, previous):
 
 
 def run_core(config_path, folder, stage="all", through="check"):
+    """按配置文件 config_path 在运行目录 folder 启动或续跑核心处理流程，完成后返回 None。
+
+    stage 指定单个阶段或 all；取 all 时依次处理到 through（含该阶段）。
+    续跑时核验已有阶段记录和产物；指定单个阶段时，其前序阶段须已完成。
+    """
     config = load_json(config_path)
     code_names = ["run.py", "common.py", "schema.py", "split.py", "clean.py", "history.py",
                   "frequency.py", "stats.py", "stats_metrics.py", "checks/v2_checks.py",
@@ -139,12 +158,13 @@ def run_core(config_path, folder, stage="all", through="check"):
             previous[name] = stage_run(name, config, folder, base, dict(previous))
 
 def main():
+    """解析命令行参数，按原始 CSV 目录启动重建，或按运行编号和配置运行指定阶段，完成后返回 None。"""
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--raw-dir", type=Path, help="从四份原始 CSV 重新生成标准化数据和特征")
-    mode.add_argument("--run-id", help="从已准备好的固定输入执行或继续旧版核心入口")
+    mode.add_argument("--run-id", help="使用本次重建的 core_config.json 分阶段运行清洗、筛选与统计")
     parser.add_argument("--output-dir", type=Path, help="本次从原始数据生成的独立空目录")
-    parser.add_argument("--config", type=Path, default=HERE / "config.json")
+    parser.add_argument("--config", type=Path, help="全流程参数或按阶段运行时使用的 core_config.json")
     parser.add_argument("--stage", choices=(*STAGES, "all"), default="all")
     parser.add_argument("--through", choices=STAGES, default="check")
     args = parser.parse_args()
@@ -152,11 +172,13 @@ def main():
         if args.output_dir is None or args.stage != "all" or args.through != "check":
             parser.error("--raw-dir 需要 --output-dir，且需运行全部阶段")
         from rebuild_from_csv import rebuild
-        rebuild(args.raw_dir, args.output_dir, args.config, run_core)
+        rebuild(args.raw_dir, args.output_dir, args.config or HERE / "config.json", run_core)
     else:
         if args.output_dir is not None:
             parser.error("--output-dir 与 --raw-dir 配合使用")
         require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,100}", args.run_id), "run_id 格式不符")
+        if args.config is None or not args.config.is_file():
+            parser.error("--run-id 需要用 --config 指定已生成的 core_config.json；从头生成请使用 --raw-dir 和 --output-dir")
         run_core(args.config, ROOT / "第二阶段/预处理数据" / args.run_id, args.stage, args.through)
 
 

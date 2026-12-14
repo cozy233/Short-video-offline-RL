@@ -1,0 +1,50 @@
+{
+  "recorded_at_beijing": "2026-12-10T17:56:09.817976+08:00",
+  "method": "逐个验证位置对当天全部合法候选打分，以固定动作索引打破同分，用稳定排序独立计算 Top 10。对每个用户的可评分位置取平均，再按用户等权平均。",
+  "scope": {
+    "partition": "validation",
+    "original_positions": 137817,
+    "scoreable_positions": 82087,
+    "fixed_users": 760,
+    "scoreable_users": 745,
+    "validation_days": 6,
+    "legal_candidate_scores_per_pass": 595494671,
+    "positions_with_fewer_than_10_candidates": 0
+  },
+  "initial_reference_note": "训练结束后按原初始化种子重建，17 个模型状态张量共 241376 个值均与独立初始化逐值相等。",
+  "checkpoints": [
+    {
+      "role": "seed_reconstructed_initial",
+      "path": "output/sasrec/2026-12-10-freq2/train/initial_reference.pt",
+      "epoch": 0,
+      "sha256": "82305d1b6cb58a99c90af21925cf3e39d959f2f1e9f946aec8d2b71240159bff",
+      "positions_hit_at_10": 2126,
+      "recall_at_10": 0.018274865387049265,
+      "ndcg_at_10": 0.013816513466684008,
+      "absolute_recall_difference": 0.0,
+      "absolute_ndcg_difference": 0.0
+    },
+    {
+      "role": "three_epoch_best",
+      "path": "output/sasrec/2026-12-10-freq2/train/best.pt",
+      "epoch": 3,
+      "sha256": "d234b638af4a050b25be0cdc8df4ea234c9a9505d5a6b12a270a212ddae89ca9",
+      "positions_hit_at_10": 1690,
+      "recall_at_10": 0.025018817823893685,
+      "ndcg_at_10": 0.011949977455868828,
+      "absolute_recall_difference": 0.0,
+      "absolute_ndcg_difference": 0.0
+    },
+    {
+      "role": "five_epoch_best",
+      "path": "output/sasrec/2026-12-10-freq2/train_to5/best.pt",
+      "epoch": 4,
+      "sha256": "ce25ebea89a0038702502aea28bc20306a4dba31f5fa2e1d7dc2b195a8f743db",
+      "positions_hit_at_10": 1768,
+      "recall_at_10": 0.02681717361279429,
+      "ndcg_at_10": 0.012872196292503036,
+      "absolute_recall_difference": 0.0,
+      "absolute_ndcg_difference": 0.0
+    }
+  ]
+}
