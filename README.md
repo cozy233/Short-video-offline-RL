@@ -8,15 +8,17 @@
 
 ## 查看代码与结果
 
+公开仓库聚焦项目大纲各阶段的正式产出、可复现源码及核心验收摘要，阶段过程稿、每日验收单、原始 CSV 与模型检查点均在本地完整归档。
+
 | 内容 | 入口 |
 | --- | --- |
-| 运行依赖与环境说明 | [requirements.txt](requirements.txt) · [SASRec 运行说明](第二阶段/sasrec/README.md) |
+| 第一阶段正式产出 | [业务与技术调研报告](第一阶段/业务与技术调研报告_2026-11-30.md) · [第一阶段项目详细技术方案](第一阶段/项目详细技术方案_2026-11-30.md) · [技术路线图](第一阶段/第5天_技术路线图_2026-11-30.png) |
+| 第 2 周统计与建模报告 | [数据统计分析报告](第二阶段/数据统计分析报告.md) · [强化学习建模要素设计说明](第二阶段/强化学习建模要素设计说明_2026-12-07.md) |
+| 第 3 周 SASRec 基线评估 | [SASRec 基线离线效果评估报告](第二阶段/SASRec基线离线效果评估报告_2026-12-13.md) |
 | 数据处理全流程（含中文注释） | [run.py](第二阶段/数据处理/run.py) · [从原始 CSV 复现](第二阶段/数据处理/从原始CSV复现.md) · [原始数据重建流程](第二阶段/数据处理/rebuild_from_csv.py) · [核心清洗](第二阶段/数据处理/clean.py) · [特征生成](第二阶段/数据处理/raw_features.py) |
 | SASRec 基线工程（含中文注释） | [模型定义](第二阶段/sasrec/model.py) · [样本生成](第二阶段/sasrec/generate_samples.py) · [训练与验证](第二阶段/sasrec/train.py) · [初始差距复评](第二阶段/sasrec/initial_gap_check.py) · [测试集单次评估](第二阶段/sasrec/evaluate_test.py) · [选定基线配置（配置 B）](第二阶段/sasrec/tuning_ge2_emb64_config.json) |
-| 技术方案与排期 | [第一阶段项目详细技术方案](第一阶段/项目详细技术方案_2026-11-30.md) · [推荐链路图](第一阶段/推荐链路图_白底.png) · [八周任务计划](八周任务计划_2026-11-23至2027-01-17.md) |
-| 第 2 周统计与建模报告 | [数据统计分析报告](第二阶段/数据统计分析报告.md) · [强化学习建模要素设计说明](第二阶段/强化学习建模要素设计说明_2026-12-07.md) |
-| 第 3 周 SASRec 评估与覆盖排查 | [SASRec 基线离线效果评估报告](第二阶段/SASRec基线离线效果评估报告_2026-12-13.md) · [首轮训练验收](第二阶段/SASRec首轮正式训练交付与验收_2026-12-10.md) · [覆盖率与频次门槛讨论](第二阶段/测试集候选覆盖率与训练视频频次门槛_讨论记录_2026-12-08.md) · [12 月 7 日老师反馈分析](第二阶段/老师反馈与要求分析_2026-12-07.md) |
-| 验收摘要与收据 | [第 7 天一致性核对](第二阶段/第7天交付与一致性核对_2026-12-07.md) · [第 2 周全量复现指纹](verification/week2-reproduction.json) · [验证复评证据](第二阶段/sasrec/verification/2026-12-13/initial_vs_trained.json) · [测试集单次评估证据](第二阶段/sasrec/verification/2026-12-13/test_evaluation.json) |
+| 运行依赖与环境说明 | [requirements.txt](requirements.txt) · [SASRec 运行说明](第二阶段/sasrec/README.md) |
+| 验收摘要与收据 | [第 2 周全量复现指纹](verification/week2-reproduction.json) · [验证复评证据](第二阶段/sasrec/verification/2026-12-13/initial_vs_trained.json) · [测试集单次评估证据](第二阶段/sasrec/verification/2026-12-13/test_evaluation.json) |
 
 ## 第 3 周 SASRec 基线核心基准（≥2 次入库门槛）
 
